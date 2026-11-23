@@ -82,9 +82,10 @@
   #dockUnit,#dockLesson,#dockMeta{position:sticky;top:64px;align-self:start;}
   .dock{background:var(--panel);border:1px solid var(--lab-line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
   .dock-head{background:var(--lab-wash);padding:10px 14px;border-bottom:1px solid var(--lab-line);}
-  .dock-head .t{font-weight:800;color:var(--lab);display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .dock-head .t{font-weight:800;color:var(--lab);display:flex;justify-content:space-between;align-items:center;gap:6px 8px;flex-wrap:wrap;}
+  .dock-head .t>span:first-child{white-space:nowrap;flex:none;} /* v1.2.1：見出しは折り返さない（登録済みの表示が長くなると1文字幅に押しつぶされていた） */
   .dock-head .s{font-size:.74rem;color:var(--ink-soft);}
-  .quota{font-size:.72rem;background:var(--panel);border:1px solid var(--lab-line);border-radius:999px;padding:1px 9px;color:var(--lab);white-space:nowrap;}
+  .quota{font-size:.72rem;background:var(--panel);border:1px solid var(--lab-line);border-radius:12px;padding:2px 9px;color:var(--lab);white-space:normal;max-width:100%;min-width:0;line-height:1.6;} /* v1.2.1：長いときは見出しの下の行へ回り、中でも折り返す */
   .mode-tabs{display:flex;gap:4px;padding:8px 10px 0;}
   .mode-tab{flex:1;font-family:inherit;font-size:.78rem;font-weight:700;padding:6px;border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:var(--panel-2);color:var(--ink-soft);cursor:pointer;}
   .mode-tab.active{background:var(--panel);color:var(--accent);}
@@ -568,7 +569,7 @@ const LabReg=(function(){
    - 各時に「見通す・実行する・振り返る」の方略枠
    - AI相談：Kimura Edu Labの AI（中継サーバー）／自分のキー
    ============================================================ */
-const APP_VERSION="1.2.0";
+const APP_VERSION="1.2.1";
 const LAB={ url:"https://designer-ai-proxy.designer-ai-proxy.workers.dev", siteKey:"0x4AAAAAAFhxfG-IznPX9Fx6", perUser:10 };
 
 /* ---------- 方略カタログ（148） ---------- */
