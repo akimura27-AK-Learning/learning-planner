@@ -1,0 +1,2646 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>レギュレイトフォーム（デジタル版）v2.32</title>
+<style>
+:root{
+  --ink:#33312c; --sub:#6b665d; --line:#d9d3c8; --bg:#f7f5f0; --card:#fff;
+  --c1:#3d6e80; --c2:#b8802f; --c3:#6d7d3e;
+  --teacher:#ebe7de; --teacher-line:#c2bbab;
+  --fs:18px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:var(--fs);line-height:1.75;
+  font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",system-ui,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px 80px}
+
+/* ---- 見出し・共通 ---- */
+.topbar{background:var(--ink);color:#fff;padding:10px 0}
+.topbar .in{max-width:1000px;margin:0 auto;padding:0 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.topbar b{font-size:18px;font-weight:700}
+.topbar .who{font-size:16px;background:rgba(255,255,255,.18);padding:3px 12px;border-radius:14px}
+.topbar .sp{flex:1}
+.tbtn{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:6px;
+  padding:7px 14px;font-size:16px;font-family:inherit;cursor:pointer}
+.tbtn.on{background:#fff;color:var(--ink)}
+
+h2.sec{font-size:20px;margin:26px 0 12px;padding-bottom:7px;border-bottom:2px solid var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:16px}
+.hint{font-size:16px;color:var(--sub);margin:0 0 14px}
+label.f{display:block;font-size:16.5px;color:var(--sub);margin:14px 0 5px;font-weight:600}
+label.f:first-child{margin-top:0}
+input[type=text],input[type=number],textarea,select{
+  width:100%;font-family:inherit;font-size:18px;color:var(--ink);background:#fdfcfa;
+  border:1px solid var(--line);border-radius:6px;padding:11px 13px;line-height:1.6}
+textarea{resize:vertical;min-height:78px}
+input[type=number]{width:auto;min-width:92px;text-align:center}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.row>div{flex:1 1 210px;min-width:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fdfcfa;border-radius:20px;padding:8px 16px;
+  font-size:17px;cursor:pointer;font-family:inherit;color:var(--sub);line-height:1.4}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn{background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:7px;
+  padding:12px 22px;font-size:17px;font-family:inherit;cursor:pointer;font-weight:600}
+.btn.ghost{background:#fff;color:var(--ink);font-weight:400}
+.btn.sm{padding:8px 14px;font-size:16px;font-weight:400}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+
+/* ---- レベル選び ---- */
+.lvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px}
+.lv{border:2px solid var(--line);background:#fdfcfa;border-radius:8px;padding:13px 15px;
+  cursor:pointer;font-family:inherit;text-align:left;font-size:17px;color:var(--ink)}
+.lv b{display:block;font-size:18px;margin-bottom:3px}
+.lv small{display:block;font-size:15.5px;color:var(--sub);line-height:1.55}
+.lv.on{border-color:var(--ink);background:#fff;box-shadow:0 0 0 2px var(--ink) inset}
+
+/* ---- 欄のオン・オフ ---- */
+.tgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+/* v2.19：①（段階の選び方）と同じ見た目。押すと太い黒枠＋右上の✓ */
+.tg{position:relative;display:block;border:2px solid var(--line);background:#fdfcfa;border-radius:8px;
+  padding:13px 42px 13px 15px;cursor:pointer;font-family:inherit;text-align:left;font-size:17px;color:var(--ink);line-height:1.5}
+.tg b{display:block;font-size:18px;margin-bottom:3px}
+.tg small{display:block;font-size:15px;color:var(--sub);line-height:1.5}
+.tg .lt{display:block;font-size:13px;color:var(--sub);opacity:.85;margin-top:6px}
+.tg .why{display:block;font-size:13.5px;color:#a0503c;margin-top:4px}
+.tg .ck{position:absolute;top:11px;right:11px;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);
+  background:#fff;font-size:14px;line-height:20px;text-align:center;color:transparent;font-weight:700}
+.tg.on{border-color:var(--ink);background:#fff;box-shadow:0 0 0 2px var(--ink) inset}
+.tg.on .ck{background:var(--ink);border-color:var(--ink);color:#fff}
+.tg.fixed{cursor:default}
+.tg.fixed .ck{background:var(--sub);border-color:var(--sub)}
+.tg.dis{opacity:.42;cursor:not-allowed;background:#f1eee8}
+/* v2.20：プロセスの小見出し（調整方略リスト） */
+.tgp{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:8px 0 -2px;font-size:16px;font-weight:700;color:var(--ink)}
+.tgp .pn{display:inline-block;padding:2px 12px;border-radius:14px;background:#efebe2;border:1px solid var(--line)}
+.tgp .ps{font-size:13.5px;font-weight:400;color:var(--sub)}
+.tgp::after{content:"";flex:1;border-top:1px dashed var(--line)}
+.tgh{grid-column:1/-1;font-size:17px;font-weight:700;margin:12px 0 0;padding:4px 10px;border-left:6px solid var(--ink)}
+.tgh .ps{font-size:14px;font-weight:400;color:var(--sub)}
+.tgh.p1{border-color:var(--c1)} .tgh.p2{border-color:var(--c2)} .tgh.p3{border-color:var(--c3)}
+.tgh:first-child{margin-top:0}
+.chip.none{margin-left:4px}
+.tgfc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:2px 0 8px 14px;font-size:16px;color:var(--sub)}
+
+/* ---- 活動リスト ---- */
+.acts{display:flex;flex-direction:column;gap:9px}
+.act{display:flex;gap:9px;align-items:center;background:#fdfcfa;border:1px solid var(--line);
+  border-radius:7px;padding:9px 11px;flex-wrap:wrap}
+.act .no{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;
+  display:grid;place-items:center;font-size:15px}
+.act input[type=text]{flex:1 1 180px;border:0;background:transparent;padding:5px 2px}
+.act .mins{flex:none;display:flex;align-items:center;gap:5px;font-size:16px;color:var(--sub)}
+.act .mins input{width:74px;padding:7px;font-size:17px}
+.iconbtn{border:1px solid var(--line);background:#fff;border-radius:6px;width:38px;height:38px;
+  font-size:17px;cursor:pointer;font-family:inherit;color:var(--sub);flex:none;line-height:1}
+.chk{width:24px;height:24px;flex:none;accent-color:var(--c1)}
+
+.act input:disabled,.act select:disabled{background:#f0ede6;color:var(--sub);opacity:1;-webkit-text-fill-color:var(--sub)}
+.act.ro{background:#f4f2ec}
+.warn{background:#fdf6e8;border:1px solid #e2cf9e;border-left:5px solid #c79a2e;border-radius:7px;
+  padding:13px 16px;font-size:16.5px;line-height:1.7;margin:0 0 14px;color:var(--ink)}
+.warn code{background:#f0e9d6;padding:1px 6px;border-radius:4px;font-size:15px}
+/* ---- 配布 ---- */
+.share{border:2px dashed var(--teacher-line);background:#fdfcfa;border-radius:9px;padding:18px;margin-top:8px}
+.share .flex{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+#qrbox{flex:none;background:#fff;padding:10px;border:1px solid var(--line);border-radius:7px;line-height:0}
+#qrbox canvas{display:block;width:280px;height:280px;image-rendering:pixelated}
+.urlbox{flex:1 1 260px;min-width:0}
+.urlbox textarea{font-family:ui-monospace,Menlo,monospace;font-size:15px;min-height:96px;line-height:1.5}
+#qrfull{position:fixed;inset:0;background:#fff;z-index:99;display:none;place-items:center;flex-direction:column;gap:18px}
+#qrfull.on{display:grid}
+#qrfull canvas{width:min(84vw,84vh);height:min(84vw,84vh);image-rendering:pixelated}
+#qrfull p{font-size:19px;margin:0}
+
+/* ---- 子ども画面 ---- */
+.tband{background:var(--teacher);border:1px solid var(--teacher-line);border-radius:9px;
+  padding:15px 18px;margin:18px 0 22px}
+.tband .tag{font-size:14px;font-weight:700;letter-spacing:.08em;color:#7a7364;margin-bottom:7px}
+.tband .kv{display:flex;gap:10px;flex-wrap:wrap;font-size:17px;margin-bottom:5px}
+.tband .kv span{color:var(--sub);font-size:16px}
+.tband .q{font-size:19px;font-weight:700;margin-top:8px;line-height:1.6}
+.phase{border-left:5px solid var(--line);padding-left:16px;margin-bottom:30px}
+.phase.p1{border-color:var(--c1)}.phase.p2{border-color:var(--c2)}.phase.p3{border-color:var(--c3)}
+.phase h3{font-size:20px;margin:0 0 4px}
+.phase.p1 h3{color:var(--c1)}.phase.p2 h3{color:var(--c2)}.phase.p3 h3{color:var(--c3)}
+.phase .lead{font-size:16px;color:var(--sub);margin:0 0 14px}
+.scale{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.dot{width:52px;height:52px;border:2px solid var(--line);border-radius:50%;background:#fdfcfa;
+  display:grid;place-items:center;font-size:19px;cursor:pointer;font-family:inherit;color:var(--sub)}
+.dot.on{background:var(--c3);color:#fff;border-color:var(--c3)}
+.scale .ends{font-size:15.5px;color:var(--sub)}
+.checks{display:flex;flex-direction:column;gap:9px}
+.check{display:flex;gap:12px;align-items:flex-start;background:#fdfcfa;border:1px solid var(--line);
+  border-radius:7px;padding:12px 14px;cursor:pointer;font-size:17px;line-height:1.55}
+.check.on{background:#fff;border-color:var(--c2)}
+.total{font-size:17px;color:var(--sub);margin-top:9px}
+.total b{color:var(--ink);font-size:19px}
+.over{color:#a33}
+.bar{display:flex;height:26px;border:1px solid var(--line);border-radius:4px;overflow:hidden;margin:8px 0 4px;background:#fdfcfa}
+.bar i{font-style:normal;font-size:13px;color:#fff;text-align:center;line-height:26px;overflow:hidden;white-space:nowrap}
+.save{font-size:15.5px;color:var(--sub);margin-left:auto}
+
+
+/* ---- 変更の可視化 ---- */
+.prev{background:#f3f7f2;border:1px solid #cfdccd;border-left:5px solid var(--c3);border-radius:8px;padding:13px 16px;margin:0 0 16px}
+.prev .t{font-size:16px;font-weight:700;color:#4d6b4a;letter-spacing:.04em;margin-bottom:4px}
+.prev .lead{font-size:15px;color:var(--sub);margin:0 0 8px;line-height:1.6}
+.prev dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:17px;line-height:1.6}
+.prev dt{color:var(--sub);font-size:15px;white-space:nowrap;padding-top:1px}
+.prev dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.prev dd.key{font-weight:700}
+.prev .none{color:var(--sub);font-size:16px;margin:0}
+.diff{background:#fbf7ee;border:1px solid #e0d4b8;border-radius:8px;padding:15px 18px;margin-bottom:20px}
+.diff .t{font-size:16px;font-weight:700;color:#8f7328;letter-spacing:.04em;margin-bottom:8px}
+.diff ul{margin:0;padding-left:22px;font-size:17px}
+.diff li{margin:4px 0;line-height:1.6}
+.diff .none{color:var(--sub);font-size:16.5px;margin:0}
+.locked{background:#f2efe8;border:1px solid var(--line);border-radius:7px;padding:11px 14px;
+  font-size:16.5px;line-height:1.7;color:var(--sub)}
+.locked b{color:var(--ink)}
+
+/* ---- 単元モード（Lv.4・Lv.5） ---- */
+/* v2.30 タイマー（レギュレイトタイマー v1.4 のしくみを中に入れたもの） */
+.tmr{background:#fffaf0;border:2px solid var(--c2);border-radius:10px;padding:14px 16px;margin:0 0 20px}
+.tmr .tt{font-size:18px;font-weight:700;color:var(--c2);margin:0 0 8px}
+.tmr .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:9px 0;border-top:1px solid #eadfca}
+.tmr .row:first-of-type{border-top:0}
+.tmr .row .an{flex:1 1 200px;font-size:18px}
+.tmr .row .pm{font-size:16px;color:var(--sub)}
+.tmr .row .rs{flex:1 1 100%;font-size:16px;color:var(--ink);padding-left:2px}
+.tmr .row .rs b{color:var(--c2)}
+.tmr .row.done .an::before{content:'✓ ';color:var(--c3);font-weight:700}
+.tmr .pmb{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;cursor:pointer}
+.tmr .big{text-align:center;padding:6px 0 4px}
+.tmr .big .nm{font-size:19px;font-weight:700}
+.tmr .big .clk{font-size:64px;font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums;line-height:1.2}
+.tmr .big .clk.over{color:#a33}
+.tmr .big .sub{font-size:16px;color:var(--sub)}
+.tmr .pbar{height:12px;border-radius:6px;background:#eadfca;overflow:hidden;margin:6px 0 12px}
+.tmr .pbar i{display:block;height:100%;background:var(--c2);width:0}
+.tmr .pbar.over i{background:#c0504d}
+.tmr .ck{font-size:16px;color:var(--sub);margin-top:6px}
+.tmr .ckon{background:#fdecea;border:2px solid #c0504d;border-radius:9px;padding:10px 14px;margin-top:10px;font-size:18px;font-weight:700;color:#8a2c28}
+.tmr .ckon .btns{margin-top:8px}
+.hr{border:1px solid var(--line);border-radius:9px;background:var(--card);margin-bottom:14px;overflow:hidden}
+.hr>.hd{display:flex;gap:12px;align-items:center;background:#f2efe8;padding:11px 15px;cursor:pointer;
+  font-size:17.5px;font-family:inherit;width:100%;border:0;text-align:left;color:var(--ink)}
+.hr>.hd .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--c2);color:#fff;
+  display:grid;place-items:center;font-size:16px}
+.hr>.hd .ttl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hr>.hd .mk{flex:none;font-size:15px;color:var(--sub)}
+.hr>.bd{padding:15px 16px 18px;border-top:1px solid var(--line)}
+.hr.close>.bd{display:none}
+.usec{margin-bottom:22px}
+.grp{background:#f3f1ea;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:6px}
+.grp .gt{font-size:15.5px;font-weight:700;color:var(--sub);margin-bottom:8px}
+
+/* ---- 1枚シート ---- */
+.sheet{background:#fff;border:2px solid var(--ink);border-radius:4px;overflow:hidden}
+.sheet .sh{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  border-bottom:2px solid var(--ink);padding:11px 15px;font-size:17px}
+.sheet .sh b{font-size:18px}
+.sheet .cols{display:flex;flex-wrap:wrap}
+.sheet .col{flex:1 1 260px;padding:14px 16px;border-right:1px solid var(--line);min-width:0}
+.sheet .col:last-child{border-right:0}
+.sheet .col h4{margin:0 0 10px;font-size:17px;letter-spacing:.04em}
+.sheet .col.c1 h4{color:var(--c1)}.sheet .col.c2 h4{color:var(--c2)}.sheet .col.c3 h4{color:var(--c3)}
+.sheet dt{font-size:15px;color:var(--sub);margin-top:11px}
+.sheet dd{margin:2px 0 0;font-size:17px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.sheet dl{margin:0}
+.empty{color:#b3ada0}
+.foot{font-size:15px;color:var(--sub);text-align:center;padding:10px}
+
+.hide{display:none!important}
+/* ---- 子どもの画面（v2.14）：文字を大きく・一画面に一フェーズ ---- */
+#screen-student{font-size:20px}
+#screen-student label.f{font-size:18px}
+#screen-student textarea,#screen-student input[type=text]{font-size:20px}
+#screen-student .phase h3{font-size:24px}
+#screen-student .phase .lead{font-size:17px}
+.steps{display:flex;gap:8px;margin:0 0 22px}
+.st{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 6px;border:2px solid var(--line);
+  border-radius:10px;background:#fdfcfa;font-family:inherit;font-size:18px;color:var(--sub);cursor:pointer;line-height:1.3}
+.st b{font-size:20px}
+.st.on{border-color:var(--ink);background:#fff;color:var(--ink);font-weight:700;box-shadow:0 0 0 2px var(--ink) inset}
+.st.done{color:var(--ink)}
+.pnav{display:flex;justify-content:space-between;gap:10px;margin-top:28px}
+.pnav .btn{font-size:18px;padding:13px 20px}
+.phhide{display:none}
+.who:empty{display:none}
+.qk{display:inline-block;font-size:15px;font-weight:700;color:var(--sub);border:1px solid var(--teacher-line);
+  border-radius:5px;padding:0 8px;margin-right:10px;vertical-align:2px;background:#f6f3ec}
+.act{flex-wrap:wrap}
+.act .brk{flex:1 1 100%;height:0}
+/* v2.26：選択調整は「えらぶ」ボタン。えらんでいない候補はうすく、やり方・場所・時間は出さない */
+.act .howwrap.howchips{flex:1 1 100%!important;flex-wrap:wrap;gap:6px!important;margin-right:4px}
+.act .howwrap.howchips ~ select{margin-left:39px}
+@media (max-width:520px){.act .howwrap.howchips ~ select{margin-left:0}}
+.ptag{flex:none;font-size:13px;padding:2px 9px;border-radius:10px;background:#e6eef1;color:#2f5868;white-space:nowrap}
+.howchips .hcl{flex:1 1 100%;font-size:14px;font-weight:700;color:var(--sub)}
+.howchips .chip{font-size:15px;padding:5px 12px}
+.howchips input{flex:1 1 220px!important}
+.tproc{flex:0 1 210px;font-size:15px;min-width:0}
+.pick{flex:none;border:2px solid var(--line);background:#fff;border-radius:18px;padding:5px 14px;font-size:16px;
+  font-family:inherit;color:var(--sub);cursor:pointer;white-space:nowrap}
+.pick.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+.pick:disabled{cursor:default}
+.act.off{background:#f4f1ea}
+.act.off > span:not(.no){color:var(--sub)}
+.act .howwrap{flex:1 1 300px!important;display:flex;align-items:center;gap:10px;margin-left:39px;min-width:0}
+.act input.nm{border:1px solid var(--line)!important;background:#fff!important;padding:7px 10px!important;border-radius:6px;min-width:0}
+.act .howwrap input{flex:1 1 auto!important;min-width:0;width:auto;font-size:17px;border:1px solid var(--line)!important;background:#fff!important;padding:7px 10px!important;border-radius:6px}
+.act .howro{flex:1 1 300px!important;margin-left:39px;font-size:16px;color:var(--sub)}
+@media (max-width:520px){.act .howwrap{flex-wrap:wrap;margin-left:0}.act .howwrap input{flex:1 1 100%!important}.act .howro{margin-left:0}}
+/* ---- 集め方（v2.24・先生の画面） ---- */
+.gvbox{border:1px solid var(--line);border-radius:8px;background:#fdfcfa;padding:14px 16px;margin:4px 0 18px}
+.gvbox ol{margin:6px 0 0;padding-left:1.4em;font-size:16px;line-height:1.8}
+.gvbox .btns{margin-top:10px}
+.gvhead{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#f1eee8;border-radius:6px;padding:6px 8px;
+  overflow-x:auto;white-space:nowrap;margin-top:8px;color:var(--sub)}
+/* ---- 先生にわたす（v2.15） ---- */
+.give{background:#fff;border:3px solid var(--c3);border-radius:12px;padding:20px;margin:6px 0 18px}
+.give .gt{font-size:22px;font-weight:700;color:var(--c3);margin-bottom:6px}
+.give p{margin:0 0 14px;font-size:17px;color:var(--sub)}
+.give .gbtns{display:flex;flex-wrap:wrap;gap:12px}
+.give .btn{font-size:19px;padding:15px 22px}
+.give .ok{background:#eef5e4;border-radius:8px;padding:10px 14px;color:#3f5a1e;font-size:17px;margin:14px 0 0}
+.give .ng{background:#fbeee8;border-radius:8px;padding:10px 14px;color:#8a3b22;font-size:17px;margin:14px 0 0}
+.give textarea{font-family:ui-monospace,Menlo,monospace;font-size:14px;margin-top:10px;height:90px}
+@media print{.phhide{display:block!important}.steps,.pnav{display:none!important}}
+.note{font-size:16px;color:var(--sub);border-left:3px solid var(--line);padding-left:12px;margin:14px 0}
+
+@media(max-width:560px){
+  :root{--fs:17px}
+  .wrap{padding:0 12px 80px}
+  .card{padding:14px}
+  .dot{width:46px;height:46px;font-size:18px}
+  #qrbox canvas{width:240px;height:240px}
+}
+
+/* ---- 印刷（A4横） ---- */
+@media print{
+  @page{size:A4 landscape;margin:9mm}
+  body{background:#fff;font-size:11.5pt}
+  .topbar,.btns,.noprint,.share,.foot{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .sheet{border:1.4pt solid #000;border-radius:0}
+  .sheet .cols{flex-wrap:nowrap}
+  .sheet .col{flex:1 1 33.33%;border-right:1pt solid #999;padding:8px 10px}
+  .sheet dd{font-size:11pt}
+  .sheet dt{font-size:9pt}
+  .printform{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar noprint">
+  <div class="in">
+    <b>レギュレイトフォーム</b>
+    <span class="who" id="whoami">先生の画面</span>
+    <span class="sp"></span>
+    <button class="tbtn" id="easybtn" onclick="toggleEasy()">やさしいことば</button>
+    <button class="tbtn hide" id="backbtn" onclick="showStudent()">← もどる</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ================= 画面A｜配る（先生） ================= -->
+<div id="screen-teacher">
+  <h2 class="sec">今日の学習を つくって、配る</h2>
+  <p class="hint">先生がここで内容を入れ、いちばん下の「配る」でリンクとQRコードを出します。子どもはそれを開くだけで、入力済みの画面が開きます。通信もアカウントもいりません。</p>
+
+  <div class="card">
+    <label class="f">① どの段階でやりますか</label>
+    <div class="lvs" id="lvpick"></div>
+  </div>
+
+  <div class="card">
+    <label class="f">② 教科</label>
+    <div class="chips" id="subjects"></div>
+    <input type="text" id="t-subother" class="hide" style="margin-top:10px"
+           placeholder="教科・領域の名前を入れてください（例：特別活動、学級活動、クラブ活動）">
+
+    <div class="row" style="margin-top:16px">
+      <div>
+        <label class="f">単元名</label>
+        <input type="text" id="t-unit" placeholder="例：分数のたし算">
+      </div>
+      <div style="flex:0 0 auto" id="hourswrap">
+        <label class="f">単元の時間数</label>
+        <span style="display:flex;align-items:center;gap:7px">
+          <input type="number" id="t-hours" value="4" min="2" max="8" step="1"><span>時間</span>
+        </span>
+      </div>
+      <div style="flex:0 0 auto">
+        <label class="f" id="minlabel">授業の時間</label>
+        <span style="display:flex;align-items:center;gap:7px">
+          <input type="number" id="t-min" value="45" min="5" max="120" step="5"><span>分</span>
+        </span>
+      </div>
+      <div style="flex:0 0 auto">
+        <label class="f">確認タイム</label>
+        <span style="display:flex;align-items:center;gap:7px">
+          <input type="number" id="t-check" value="20" min="5" max="120" step="5"><span id="t-checkunit">分後</span>
+          <button type="button" class="chip none" id="t-checknone" onclick="toggleCheckNone()">なし</button>
+        </span>
+      </div>
+    </div>
+
+    <div id="taskwrap">
+      <label class="f" id="tasklabel">今日の課題（先生が示すもの）</label>
+      <textarea id="t-task" placeholder="例：分母がちがう分数のたし算の仕方を考える"></textarea>
+    </div>
+    <p class="note hide" id="tasknote">Lv.5 自律調整では、課題そのものを子どもが見いだします。ここでは課題を示しません。</p>
+  </div>
+
+  <div class="card hide" id="hourtaskcard">
+    <label class="f">③ 1時間ごとの課題（先生が示すもの）</label>
+    <p class="hint">単元の各時間の課題をここで示せます。空けておくと、その時間は子どもが自分で書きます。</p>
+    <div class="acts" id="t-hourtasks"></div>
+  </div>
+
+  <div class="card" id="actcard">
+    <label class="f" id="actlabel">③ 今日の活動</label>
+    <p class="hint" id="acthint"></p>
+    <div class="acts" id="t-acts"></div>
+    <div class="btns">
+      <button class="btn ghost sm" onclick="addTAct('')">＋ 活動をふやす</button>
+    </div>
+  </div>
+  <div class="card hide" id="actnotecard">
+    <label class="f">③ 今日の活動</label>
+    <p class="hint" id="actnote"></p>
+  </div>
+
+  <div class="card">
+    <label class="f">④ 子どもの画面に出す欄</label>
+    <p class="hint" id="fieldhint">はじめは少なくしてあります。「今日はここだけ」と決めて、必要な欄だけ足してください。</p>
+    <div class="tgs" id="fieldtgs"></div>
+  </div>
+
+  <div class="card">
+    <label class="f">⑤ 配る</label>
+    <label class="f" style="margin-top:4px">子どもの画面のことば（子どもも画面の上で切りかえられます）</label>
+    <div class="chips" id="ezpick" style="margin-bottom:16px"></div>
+    <label class="f" style="margin-top:4px">子どもの記入の集め方（子どもの「先生にわたす」で出る指示が変わります）</label>
+    <div class="chips" id="gvpick"></div>
+    <div class="gvbox" id="gvbox"></div>
+    <div class="hide" id="basewrap">
+      <p class="warn">いまは<b>パソコンの中のファイル</b>を開いています。このままQRコードを作ると、住所が <code>file://</code> ではじまるため、
+      スマホやタブレットからは開けません（「指定されたリンクはありません」と出ます）。<br>
+      下の<b>公開したときのURL</b>を使ってQRコードを作ります。サイトに上げたあとであれば、そのまま読み取れます。</p>
+      <label class="f">公開したときのURL（QRコードとリンクに使います）</label>
+      <input type="text" id="t-base"
+             value="https://akimura27-ak-learning.github.io/learning-planner/index_digital_book-preview.html">
+    </div>
+    <div class="btns" style="margin-top:0">
+      <button class="btn" onclick="makeShare()">リンクとQRコードを出す</button>
+      <button class="btn ghost" onclick="printBlank()">枠を印刷して配る</button>
+    </div>
+    <div class="share hide" id="sharebox">
+      <div class="flex">
+        <div id="qrbox"><canvas id="qr"></canvas></div>
+        <div class="urlbox">
+          <label class="f" style="margin-top:0">子どもに配るリンク</label>
+          <textarea id="shareurl" readonly onclick="this.select()"></textarea>
+          <div class="btns">
+            <button class="btn sm" onclick="copyUrl()">リンクをコピー</button>
+            <button class="btn ghost sm" onclick="bigQR()">QRを大きく映す</button>
+            <button class="btn ghost sm" onclick="openAsStudent()">子どもの画面を見る</button>
+          </div>
+          <p class="note" id="qrinfo"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 画面B｜学ぶ（子ども） ================= -->
+<div id="screen-student" class="hide">
+  <div class="tband">
+    <div class="tag">せんせいから</div>
+    <div class="kv"><span>教科</span><b id="s-subject">—</b><span>単元</span><b id="s-unit">—</b>
+      <span id="s-checklabel">確認タイム</span><b id="s-check">—</b></div>
+    <div class="q"><span class="qk" id="s-taskk" data-n="課題" data-e="かだい">課題</span><span id="s-task">—</span></div>
+  </div>
+
+  <div class="row noprint" id="idrow" style="margin-bottom:20px">
+    <div style="flex:0 0 150px"><label class="f" data-n="番号" data-e="ばんごう">番号</label><input type="text" id="s-no" inputmode="numeric" maxlength="4"></div>
+    <div style="flex:0 0 200px"><label class="f" data-n="日付" data-e="ひづけ">日付</label><input type="text" id="s-date"></div>
+  </div>
+
+  <div class="steps noprint" id="steps">
+    <button class="st" onclick="goPhase(0)"><b>①</b><span data-n="見通す" data-e="みとおす">見通す</span></button>
+    <button class="st" onclick="goPhase(1)"><b>②</b><span data-n="実行する" data-e="じっこうする">実行する</span></button>
+    <button class="st" onclick="goPhase(2)"><b>③</b><span data-n="振り返る" data-e="ふりかえる">振り返る</span></button>
+  </div>
+
+  <!-- ========== 1時間の学習（Lv.0〜3） ========== -->
+  <div id="mode-lesson">
+
+  <div class="phase p1">
+    <h3>① 見通す</h3>
+    <p class="lead" data-n="これからの学習の見通しをもちましょう。" data-e="これから どう すすめるか きめましょう。">これからの学習の見通しをもちましょう。</p>
+
+    <div id="f-bunkai" class="hide">
+      <label class="f" data-n="課題理解 ― 課題を分けてみると？" data-e="かだいを わけて みると？">課題理解 ― 課題を分けてみると？</label>
+      <textarea id="s-bunkai" placeholder="① … ② … ③ …"></textarea>
+    </div>
+
+    <div id="x-wakaru"></div>
+    <div id="x-kyomi"></div>
+
+    <div id="f-goal">
+      <label class="f" data-n="自分の目標" data-e="じぶんの めあて">自分の目標</label>
+      <div class="chips hide" id="goalchips"></div>
+      <input type="text" id="s-goal">
+    </div>
+
+    <div id="f-bdr" class="hide">
+      <label class="f">Be ゴール（何ができる・わかるようになりたいか）</label>
+      <input type="text" id="s-be">
+      <label class="f">Do ゴール（どのように学ぶか）</label>
+      <input type="text" id="s-do">
+      <label class="f">Regulate ゴール（どのように学びを調整するか）</label>
+      <input type="text" id="s-reg">
+    </div>
+
+    <div id="x-shiko"></div>
+
+    <div id="f-yoki" class="hide">
+      <label class="f" data-n="結果予期 ― 学んだあと、どうなっていたいか" data-e="まなんだ あと どう なって いたいか">結果予期 ― 学んだあと、どうなっていたいか</label>
+      <textarea id="s-yoki"></textarea>
+    </div>
+
+    <div id="f-plan">
+      <label class="f" id="planlabel">今日の計画</label>
+      <p class="lead" id="planhint"></p>
+      <div class="acts" id="s-acts"></div>
+      <div class="btns noprint" id="addactwrap">
+        <button class="btn ghost sm" onclick="addSAct()">＋ 活動をふやす</button>
+      </div>
+      <div class="bar" id="s-bar"></div>
+      <div class="total" id="s-total"></div>
+      <div class="btns noprint hide" id="lockwrap">
+        <button class="btn" onclick="lockPlan()" data-n="この計画で始める" data-e="この けいかくで はじめる">この計画で始める</button>
+      </div>
+      <p class="note hide" id="lockmsg"></p>
+    </div>
+
+    <div id="x-focus"></div>
+
+    <div id="f-koryoku" class="hide">
+      <label class="f" data-n="自己効力感 ― この計画で、うまく進められそうですか" data-e="この けいかくで うまく できそうですか">自己効力感 ― この計画で、うまく進められそうですか</label>
+      <div class="scale" id="scale-ko"></div>
+    </div>
+    <div class="pnav noprint"><span></span>
+      <button class="btn" onclick="goPhase(1)" data-n="次へ：② 実行する →" data-e="つぎへ：② じっこうする →">次へ：② 実行する →</button></div>
+  </div>
+
+  <div class="phase p2">
+    <h3>② 実行する</h3>
+    <p class="lead" data-n="計画にそって進めます。とちゅうで立ち止まって確かめ、必要なら計画を変えましょう。" data-e="けいかくの とおりに やって、とちゅうで たしかめましょう。">計画にそって進めます。とちゅうで立ち止まって確かめ、必要なら計画を変えましょう。</p>
+    <div id="f-timer" class="tmr noprint"></div>
+
+    <div id="f-checklist" class="hide">
+      <label class="f" data-n="確認タイム ― うまくいっている項目にチェック（☑）を入れましょう。チェックが入らない項目は、調節が必要なサインです" data-e="かくにんタイム ― うまく いって いる ところに チェックを いれよう">確認タイム ― うまくいっている項目にチェック（☑）を入れましょう。チェックが入らない項目は、調節が必要なサインです</label>
+      <div class="checks" id="checklist"></div>
+    </div>
+
+    <div id="f-memo" class="hide">
+      <label class="f" data-n="実行確認 ― 実行中のメモ（気づき・疑問・学び方のメモ）" data-e="やって みて 気づいた こと">実行確認 ― 実行中のメモ（気づき・疑問・学び方のメモ）</label>
+      <textarea id="s-memo"></textarea>
+    </div>
+
+    <div id="f-replan" class="hide">
+      <label class="f" data-n="実行調節 ― 計画を修正する場合は、下の計画を直しましょう" data-e="けいかくを なおす ときは、したで なおそう">実行調節 ― 計画を修正する場合は、下の計画を直しましょう</label>
+      <p class="lead" id="replanhint" style="margin:0 0 8px"></p>
+      <div class="acts" id="s-acts2"></div>
+      <div class="btns noprint" id="addactwrap2">
+        <button class="btn ghost sm" onclick="addSAct()">＋ 活動をふやす</button>
+      </div>
+      <div class="bar" id="s-bar2"></div>
+      <div class="total" id="s-total2"></div>
+    </div>
+
+    <div id="f-change" class="hide">
+      <div class="diff">
+        <div class="t" data-n="実行調節 ― あなたが変えたところ" data-e="かえた ところ">実行調節 ― あなたが変えたところ</div>
+        <ul id="difflist"></ul>
+        <div id="whywrap">
+          <label class="f" data-n="なぜ変えましたか？（ひとつだけ）" data-e="どうして かえましたか？">なぜ変えましたか？（ひとつだけ）</label>
+          <div class="chips" id="whychips"></div>
+          <input type="text" id="s-why" style="margin-top:9px" placeholder="ことばで書いてもかまいません">
+        </div>
+      </div>
+    </div>
+
+    <p class="note hide" id="adjok" data-n="すべてうまくいっています。このまま進めましょう。" data-e="ぜんぶ うまく いって います。このまま すすめよう。">すべてうまくいっています。このまま進めましょう。</p>
+    <div id="x-focusadj"></div>
+    <div id="x-kankyo"></div>
+    <div id="x-kimochi"></div>
+    <div id="x-sokushin"></div>
+
+    <p class="note" id="nofield2"></p>
+    <div class="pnav noprint">
+      <button class="btn ghost" onclick="goPhase(0)" data-n="← ① 見通す" data-e="← ① みとおす">← ① 見通す</button>
+      <button class="btn" onclick="goPhase(2)" data-n="次へ：③ 振り返る →" data-e="つぎへ：③ ふりかえる →">次へ：③ 振り返る →</button></div>
+  </div>
+
+  <div class="phase p3">
+    <h3>③ 振り返る</h3>
+    <p class="lead" data-n="今日の学びと、学び方をふり返りましょう。" data-e="きょうの べんきょうを ふりかえりましょう。">今日の学びと、学び方をふり返りましょう。</p>
+
+    <div id="f-tassei">
+      <label class="f" data-n="自己評価 ― 目標の達成度" data-e="めあては できましたか">自己評価 ― 目標の達成度</label>
+      <div class="scale" id="scale-ta"></div>
+    </div>
+
+    <div id="x-nanini"></div>
+
+    <div id="f-furikaeri">
+      <label class="f" data-n="自己評価 ― 成果・うまくいったこと" data-e="うまく いった こと">自己評価 ― 成果・うまくいったこと</label>
+      <div class="chips hide" id="goodchips"></div>
+      <textarea id="s-good"></textarea>
+      <label class="f" data-n="原因帰属 ― その理由" data-e="どうして うまく いったか">原因帰属 ― その理由</label>
+      <textarea id="s-goodwhy"></textarea>
+
+      <label class="f" data-n="自己評価 ― 課題・うまくいかなかったこと" data-e="うまく いかなかった こと">自己評価 ― 課題・うまくいかなかったこと</label>
+      <div class="chips hide" id="badchips"></div>
+      <textarea id="s-bad"></textarea>
+      <label class="f" data-n="原因帰属 ― その理由" data-e="どうして うまく いかなかったか">原因帰属 ― その理由</label>
+      <textarea id="s-badwhy"></textarea>
+
+      <div id="x-manzoku"></div>
+      <label class="f" data-n="適用 ― 次に活かすこと" data-e="つぎに いかす こと">適用 ― 次に活かすこと</label>
+      <textarea id="s-next"></textarea>
+      <div id="x-todo"></div>
+    </div>
+    <div class="pnav noprint">
+      <button class="btn ghost" onclick="goPhase(1)" data-n="← ② 実行する" data-e="← ② じっこうする">← ② 実行する</button><span></span></div>
+  </div>
+
+  </div><!-- /mode-lesson -->
+
+  <!-- ========== 単元の学習（Lv.4・Lv.5） ========== -->
+  <div id="mode-unit" class="hide">
+    <div class="phase p1">
+      <h3 id="u1title">① 見通す ― 単元の計画</h3>
+      <p class="lead" id="u1lead"></p>
+      <div id="u1"></div>
+    </div>
+    <div class="phase p2">
+      <h3>② 実行する ― 1時間ごとの計画・実行・振り返り</h3>
+      <p class="lead" data-n="1時間ごとに計画を立て、やってみて、ふり返ります。" data-e="1じかんごとに けいかくを たてて、やって、ふりかえります。">1時間ごとに計画を立て、やってみて、ふり返ります。</p>
+      <div id="u2"></div>
+    </div>
+    <div class="phase p3">
+      <h3>③ 振り返る ― 単元のまとめ</h3>
+      <p class="lead" data-n="単元を通して、学びと学び方をふり返りましょう。" data-e="ぜんぶ おわって、ふりかえりましょう。">単元を通して、学びと学び方をふり返りましょう。</p>
+      <div id="u3"></div>
+    </div>
+  </div>
+
+  <div class="noprint" id="endbtns">
+  <div class="give" id="givebox">
+    <div class="gt" data-n="書きおわったら、先生にわたしましょう" data-e="かきおわったら、せんせいに わたしましょう">書きおわったら、先生にわたしましょう</div>
+    <p id="givehow"></p>
+    <div class="gbtns">
+      <button class="btn" id="givecopy" onclick="giveCopy()" data-n="コピーする" data-e="コピーする">コピーする</button>
+      <button class="btn" id="givefile" onclick="giveFile()" data-n="ファイルに保存する" data-e="ファイルに ほぞんする">ファイルに保存する</button>
+    </div>
+    <div id="givemsg"></div>
+  </div>
+  <div class="btns">
+    <button class="btn ghost" onclick="showSheet()" data-n="1枚シートにする" data-e="1まいの シートに する">1枚シートにする</button>
+    <span class="save" id="savedot" data-n="自動で保存しています" data-e="じどうで ほぞんしています">自動で保存しています</span>
+  </div>
+  </div>
+  <div id="codebox" class="hide">
+    <label class="f">提出コード（先生にわたす文字列）</label>
+    <textarea id="s-code" readonly onclick="this.select()" style="font-family:ui-monospace,Menlo,monospace;font-size:15px"></textarea>
+  </div>
+</div>
+
+<!-- ================= 画面C｜1枚シート ================= -->
+<div id="screen-sheet" class="hide">
+  <div class="btns noprint" style="margin:18px 0">
+    <button class="btn" onclick="window.print()">A4横で印刷する</button>
+    <button class="btn ghost" onclick="showStudent()">← 書く画面にもどる</button>
+  </div>
+  <div class="sheet printform">
+    <div class="sh">
+      <div><b id="sh-lv">—</b>　<span id="sh-subject"></span>／<span id="sh-unit"></span></div>
+      <div><span id="sh-class"></span>　<span id="sh-name"></span>　<span id="sh-date"></span></div>
+    </div>
+    <div class="cols">
+      <div class="col c1"><h4 id="sh-h1">① 見通す</h4><dl id="sh-c1"></dl></div>
+      <div class="col c2"><h4 id="sh-h2">② 実行する</h4><dl id="sh-c2"></dl></div>
+      <div class="col c3"><h4 id="sh-h3">③ 振り返る</h4><dl id="sh-c3"></dl></div>
+    </div>
+  </div>
+  <p class="foot">レギュレイトフォーム（デジタル版）v2.32　作成：木村明憲（AK-Learning Lab）</p>
+</div>
+
+</div><!-- /wrap -->
+
+<div id="qrfull" onclick="this.classList.remove('on')">
+  <canvas id="qrbig"></canvas>
+  <p>画面をタップすると閉じます</p>
+</div>
+<script>
+/* ================================================================
+   QRコード生成（自作・外部ライブラリなし・オフライン動作）
+   バイトモード（UTF-8）／誤り訂正レベル M ／型番 1〜40 自動（v2.31 で 20→40 に拡大）
+   ================================================================ */
+var QR = (function () {
+  /* --- GF(256) --- */
+  var EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  (function () {
+    var x = 1, i;
+    for (i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+    for (i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  })();
+  function gmul(a, b) { return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]]; }
+  function rsGen(n) {
+    var g = [1], i, j;
+    for (i = 0; i < n; i++) {
+      var ng = new Array(g.length + 1).fill(0);
+      for (j = 0; j < g.length; j++) { ng[j] ^= gmul(g[j], EXP[i]); ng[j + 1] ^= g[j]; }
+      g = ng;
+    }
+    return g.reverse(); /* 降べきの順（先頭が最高次の係数1）にそろえる */
+  }
+  function rsEncode(data, ecLen) {
+    var g = rsGen(ecLen), res = new Array(ecLen).fill(0), i, j;
+    for (i = 0; i < data.length; i++) {
+      var f = data[i] ^ res[0];
+      res.shift(); res.push(0);
+      if (f !== 0) for (j = 0; j < ecLen; j++) res[j] ^= gmul(g[j + 1], f);
+    }
+    return res;
+  }
+
+  /* 型番ごと（レベルM）: [EC数/ブロック, G1数, G1データ, G2数, G2データ] */
+  var ECB = {
+    1:[10,1,16,0,0], 2:[16,1,28,0,0], 3:[26,1,44,0,0], 4:[18,2,32,0,0], 5:[24,2,43,0,0],
+    6:[16,4,27,0,0], 7:[18,4,31,0,0], 8:[22,2,38,2,39], 9:[22,3,36,2,37], 10:[26,4,43,1,44],
+    11:[30,1,50,4,51], 12:[22,6,36,2,37], 13:[22,8,37,1,38], 14:[24,4,40,5,41], 15:[24,5,41,5,42],
+    16:[28,7,45,3,46], 17:[28,10,46,1,47], 18:[26,9,43,4,44], 19:[26,3,44,11,45], 20:[26,3,41,13,42],
+    21:[26,17,42,0,0], 22:[28,17,46,0,0], 23:[28,4,47,14,48], 24:[28,6,45,14,46], 25:[28,8,47,13,48], 26:[28,19,46,4,47], 27:[28,22,45,3,46], 28:[28,3,45,23,46], 29:[28,21,45,7,46], 30:[28,19,47,10,48],
+    31:[28,2,46,29,47], 32:[28,10,46,23,47], 33:[28,14,46,21,47], 34:[28,14,46,23,47], 35:[28,12,47,26,48], 36:[28,6,47,34,48], 37:[28,29,46,14,47], 38:[28,13,46,32,47], 39:[28,40,47,7,48], 40:[28,18,47,31,48]
+  };
+  var ALIGN = {
+    1:[], 2:[6,18], 3:[6,22], 4:[6,26], 5:[6,30], 6:[6,34], 7:[6,22,38], 8:[6,24,42],
+    9:[6,26,46], 10:[6,28,50], 11:[6,30,54], 12:[6,32,58], 13:[6,34,62], 14:[6,26,46,66],
+    15:[6,26,48,70], 16:[6,26,50,74], 17:[6,30,54,78], 18:[6,30,56,82], 19:[6,30,58,86], 20:[6,34,62,90],
+    21:[6,28,50,72,94], 22:[6,26,50,74,98], 23:[6,30,54,78,102], 24:[6,28,54,80,106], 25:[6,32,58,84,110], 26:[6,30,58,86,114], 27:[6,34,62,90,118], 28:[6,26,50,74,98,122], 29:[6,30,54,78,102,126], 30:[6,26,52,78,104,130],
+    31:[6,30,56,82,108,134], 32:[6,34,60,86,112,138], 33:[6,30,58,86,114,142], 34:[6,34,62,90,118,146], 35:[6,30,54,78,102,126,150], 36:[6,24,50,76,102,128,154], 37:[6,28,54,80,106,132,158], 38:[6,32,58,84,110,136,162], 39:[6,26,54,82,110,138,166], 40:[6,30,58,86,114,142,170]
+  };
+  function dataCw(v) { var e = ECB[v]; return e[1] * e[2] + e[3] * e[4]; }
+
+  function toUtf8(text) {
+    var out = [], i, c;
+    for (i = 0; i < text.length; i++) {
+      c = text.codePointAt(i);
+      if (c > 0xffff) i++;
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+      else if (c < 0x10000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      else out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    }
+    return out;
+  }
+
+  function codewords(text) {
+    var u = toUtf8(text), ver = 0, v, i;
+    for (v = 1; v <= 40; v++) {
+      var cc = v < 10 ? 8 : 16;
+      if (4 + cc + u.length * 8 <= dataCw(v) * 8) { ver = v; break; }
+    }
+    if (!ver) throw new Error('QR: データが大きすぎます');
+    var cc = ver < 10 ? 8 : 16, bits = [];
+    function put(val, len) { for (var k = len - 1; k >= 0; k--) bits.push((val >>> k) & 1); }
+    put(4, 4); put(u.length, cc);
+    for (i = 0; i < u.length; i++) put(u[i], 8);
+    var total = dataCw(ver) * 8;
+    for (i = 0; i < 4 && bits.length < total; i++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    var pad = [0xEC, 0x11], p = 0;
+    while (bits.length < total) put(pad[p++ % 2], 8);
+    var cw = [];
+    for (i = 0; i < bits.length; i += 8) {
+      var x = 0; for (var j = 0; j < 8; j++) x = (x << 1) | bits[i + j];
+      cw.push(x);
+    }
+    /* ブロック分割・RS・インターリーブ */
+    var e = ECB[ver], ecLen = e[0], blocks = [], pos = 0;
+    for (i = 0; i < e[1]; i++) { blocks.push(cw.slice(pos, pos + e[2])); pos += e[2]; }
+    for (i = 0; i < e[3]; i++) { blocks.push(cw.slice(pos, pos + e[4])); pos += e[4]; }
+    var ecs = blocks.map(function (b) { return rsEncode(b, ecLen); });
+    var out = [], maxD = 0;
+    blocks.forEach(function (b) { if (b.length > maxD) maxD = b.length; });
+    for (i = 0; i < maxD; i++) for (var j2 = 0; j2 < blocks.length; j2++) if (i < blocks[j2].length) out.push(blocks[j2][i]);
+    for (i = 0; i < ecLen; i++) for (var j3 = 0; j3 < ecs.length; j3++) out.push(ecs[j3][i]);
+    return { ver: ver, cw: out };
+  }
+
+  function maskFn(p, i, j) {
+    switch (p) {
+      case 0: return (i + j) % 2 === 0;
+      case 1: return i % 2 === 0;
+      case 2: return j % 3 === 0;
+      case 3: return (i + j) % 3 === 0;
+      case 4: return (Math.floor(i / 2) + Math.floor(j / 3)) % 2 === 0;
+      case 5: return (i * j) % 2 + (i * j) % 3 === 0;
+      case 6: return ((i * j) % 2 + (i * j) % 3) % 2 === 0;
+      default: return ((i * j) % 3 + (i + j) % 2) % 2 === 0;
+    }
+  }
+  function bchTypeInfo(data) {
+    var G15 = 0x537, d = data << 10;
+    function digit(x) { var n = 0; while (x !== 0) { n++; x >>>= 1; } return n; }
+    while (digit(d) - digit(G15) >= 0) d ^= G15 << (digit(d) - digit(G15));
+    return ((data << 10) | d) ^ 0x5412;
+  }
+  function bchTypeNumber(data) {
+    var G18 = 0x1F25, d = data << 12;
+    function digit(x) { var n = 0; while (x !== 0) { n++; x >>>= 1; } return n; }
+    while (digit(d) - digit(G18) >= 0) d ^= G18 << (digit(d) - digit(G18));
+    return (data << 12) | d;
+  }
+
+  function build(ver, cw, mask) {
+    var n = ver * 4 + 17, m = [], i, j, r, c;
+    for (i = 0; i < n; i++) { m.push(new Array(n).fill(null)); }
+
+    function probe(row, col) {
+      for (r = -1; r <= 7; r++) for (c = -1; c <= 7; c++) {
+        var rr = row + r, cc = col + c;
+        if (rr < 0 || rr >= n || cc < 0 || cc >= n) continue;
+        m[rr][cc] = ((0 <= r && r <= 6 && (c === 0 || c === 6)) ||
+                     (0 <= c && c <= 6 && (r === 0 || r === 6)) ||
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4)) ? 1 : 0;
+      }
+    }
+    probe(0, 0); probe(n - 7, 0); probe(0, n - 7);
+
+    /* 位置合わせ */
+    var al = ALIGN[ver];
+    for (i = 0; i < al.length; i++) for (j = 0; j < al.length; j++) {
+      var row = al[i], col = al[j];
+      if (m[row][col] !== null) continue;
+      for (r = -2; r <= 2; r++) for (c = -2; c <= 2; c++)
+        m[row + r][col + c] = (r === -2 || r === 2 || c === -2 || c === 2 || (r === 0 && c === 0)) ? 1 : 0;
+    }
+    /* タイミング */
+    for (i = 8; i < n - 8; i++) {
+      if (m[i][6] === null) m[i][6] = (i % 2 === 0) ? 1 : 0;
+      if (m[6][i] === null) m[6][i] = (i % 2 === 0) ? 1 : 0;
+    }
+    /* 型番情報（7以上） */
+    if (ver >= 7) {
+      var bitsV = bchTypeNumber(ver);
+      for (i = 0; i < 18; i++) {
+        var mv = ((bitsV >> i) & 1) === 1 ? 1 : 0;
+        m[Math.floor(i / 3)][i % 3 + n - 8 - 3] = mv;
+        m[i % 3 + n - 8 - 3][Math.floor(i / 3)] = mv;
+      }
+    }
+    /* フォーマット情報（レベルM = 0） */
+    var bitsF = bchTypeInfo((0 << 3) | mask);
+    for (i = 0; i < 15; i++) {
+      var mf = ((bitsF >> i) & 1) === 1 ? 1 : 0;
+      if (i < 6) m[i][8] = mf;
+      else if (i < 8) m[i + 1][8] = mf;
+      else m[n - 15 + i][8] = mf;
+    }
+    for (i = 0; i < 15; i++) {
+      var mf2 = ((bitsF >> i) & 1) === 1 ? 1 : 0;
+      if (i < 8) m[8][n - i - 1] = mf2;
+      else if (i < 9) m[8][15 - i - 1 + 1] = mf2;
+      else m[8][15 - i - 1] = mf2;
+    }
+    m[n - 8][8] = 1;
+
+    /* データ配置 */
+    var inc = -1, row2 = n - 1, bitIndex = 7, byteIndex = 0;
+    for (var colBase = n - 1; colBase > 0; colBase -= 2) {
+      var col2 = (colBase <= 6) ? colBase - 1 : colBase;
+      var range = [col2, col2 - 1];
+      while (true) {
+        for (var k = 0; k < 2; k++) {
+          var cc2 = range[k];
+          if (m[row2][cc2] === null) {
+            var dark = 0;
+            if (byteIndex < cw.length) dark = ((cw[byteIndex] >> bitIndex) & 1) === 1 ? 1 : 0;
+            if (maskFn(mask, row2, cc2)) dark ^= 1;
+            m[row2][cc2] = dark;
+            bitIndex--;
+            if (bitIndex === -1) { byteIndex++; bitIndex = 7; }
+          }
+        }
+        row2 += inc;
+        if (row2 < 0 || row2 >= n) { row2 -= inc; inc = -inc; break; }
+      }
+    }
+    return m;
+  }
+
+  function penalty(m) {
+    var n = m.length, p = 0, i, j, k;
+    for (i = 0; i < n; i++) for (var d = 0; d < 2; d++) {
+      var run = 1;
+      for (j = 1; j < n; j++) {
+        var a = d ? m[j][i] : m[i][j], b = d ? m[j - 1][i] : m[i][j - 1];
+        if (a === b) run++; else { if (run >= 5) p += run - 2; run = 1; }
+      }
+      if (run >= 5) p += run - 2;
+    }
+    for (i = 0; i < n - 1; i++) for (j = 0; j < n - 1; j++)
+      if (m[i][j] === m[i][j + 1] && m[i][j] === m[i + 1][j] && m[i][j] === m[i + 1][j + 1]) p += 3;
+    var pat = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
+    for (i = 0; i < n; i++) for (j = 0; j + 11 <= n; j++) {
+      var okH = true, okV = true, okH2 = true, okV2 = true;
+      for (k = 0; k < 11; k++) {
+        if (m[i][j + k] !== pat[k]) okH = false;
+        if (m[i][j + k] !== pat[10 - k]) okH2 = false;
+        if (m[j + k][i] !== pat[k]) okV = false;
+        if (m[j + k][i] !== pat[10 - k]) okV2 = false;
+      }
+      if (okH) p += 40; if (okV) p += 40; if (okH2) p += 40; if (okV2) p += 40;
+    }
+    var dark = 0;
+    for (i = 0; i < n; i++) for (j = 0; j < n; j++) dark += m[i][j];
+    p += Math.floor(Math.abs(dark * 100 / (n * n) - 50) / 5) * 10;
+    return p;
+  }
+
+  function encode(text) {
+    var e = codewords(text), best = null, bestP = Infinity;
+    for (var mask = 0; mask < 8; mask++) {
+      var m = build(e.ver, e.cw, mask), p = penalty(m);
+      if (p < bestP) { bestP = p; best = m; }
+    }
+    return best;
+  }
+
+  function draw(canvas, text, sizePx) {
+    var m = encode(text), n = m.length, q = 4, total = n + q * 2;
+    var scale = Math.max(2, Math.floor((sizePx || 320) / total));
+    canvas.width = canvas.height = total * scale;
+    var g = canvas.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, canvas.width, canvas.height);
+    g.fillStyle = '#000';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++)
+      if (m[r][c]) g.fillRect((c + q) * scale, (r + q) * scale, scale, scale);
+    return n;
+  }
+  return { encode: encode, draw: draw };
+})();
+if (typeof module !== 'undefined') module.exports = QR;
+</script>
+<script>
+/* ================================================================
+   レギュレイトフォーム（デジタル版）v2.32
+   v2.32：Lv.4・5 の第2時以降、前の時間の振り返り（次に活かすこと・うまくいったこと／いかなかったこと・理由）を課題の上に表示
+   v2.31：QRの型番を40まで拡大／QRに入りきらないときの案内／方略番号（リンクの16番目）を受け取り「先生にわたす」にのせる
+   単一HTML・通信なし・アカウント不要・外部ライブラリなし
+   ================================================================ */
+
+/* ---------- 段階の定義 ---------- */
+var LEVELS = [
+  {n:'Lv.0 一斉学習', d:'教師の発問や指示にそって学び、学び方を見て知る', act:'none', unit:false,
+   ah:'この段階では活動の入力はいりません。'},
+  {n:'Lv.1 指定調整', d:'先生が決めた活動を、自分で時間配分して進める', act:'fixed', unit:false,
+   ah:'先生が決めた活動を順に入れてください。子どもは「何分やるか」だけを決めます。'},
+  {n:'Lv.2 選択調整', d:'用意した候補から、子どもが選んで計画する', act:'choice', unit:false,
+   ah:'子どもが選べる活動の候補を入れてください。探究プロセスを選ぶと、子どもはそのプロセスのやり方（方法）の候補から選べます（その他も書けます）。'},
+  {n:'Lv.3 短期調整', d:'課題だけ示し、活動・方法・場所・時間は子どもが決める', act:'free', unit:false,
+   ah:'', an:'この段階は活動を先生が入れません。子どもが自分で計画を立て、確認タイムで見直し、変えたところが「振り返る」に出ます。'},
+  {n:'Lv.4 長期調整', d:'単元を通して、1時間ごとに計画・実行・振り返りをくり返す', act:'free', unit:true,
+   ah:'', an:'この段階は単元全体を子どもが計画します。先生は単元名・単元の課題と、必要なら1時間ごとの課題を示します。'},
+  {n:'Lv.5 自律調整', d:'課題そのものを自ら見いだし、目的をもって計画・調整する', act:'free', unit:true,
+   ah:'', an:'この段階は課題も子どもが見いだします。先生は単元名だけを示します。'}
+];
+var SUBJECTS = ['国語','社会','算数','理科','生活','音楽','図工','体育','家庭','外国語','道徳','総合'];
+var PLACES   = ['自分の席','学習コーナー','ろうか','図書館','教室前'];
+var FIELDS = [
+  {k:'goal',     n:'自分の目標',                   s:'目標を書く（いつも出す）', fixed:true},
+  {k:'furikaeri',n:'振り返り',                     s:'成果・課題・次に活かすこと', fixed:true},
+  {k:'tassei',   n:'目標の達成度（1〜5）',          s:''},
+  {k:'plan',     n:'今日の計画・時間配分',          s:'段階によって中身が変わります'},
+  {k:'checklist',n:'確認タイムのチェック',          s:'とちゅうで自分を確かめる'},
+  {k:'memo',     n:'実行中のメモ',                 s:'気づき・疑問・学び方のメモ'},
+  {k:'bdr',      n:'Be／Do／Regulate の3ゴール',    s:'どうなりたいか・どう学ぶか・どう調整するか'},
+  {k:'bunkai',   n:'課題を分けてみる',              s:'課題を要素に分ける'},
+  {k:'yoki',     n:'結果予期（学んだあとの姿）',     s:'学んだあと、どうなっていたいか'},
+  {k:'koryoku',  n:'自己効力感（1〜5）',            s:'うまく進められそうか'},
+  {k:'change',   n:'変更の可視化',                  s:'計画から変えたところを振り返りに出す'},
+  {k:'group',    n:'仲間との調整（グループ）',       s:'役割分担と、みんなでの振り返り', min:4},
+  /* v2.8 追加（並びは FIELD_ORDER で決める。ここは末尾に足すだけ＝配ったリンクの互換を保つ） */
+  {k:'kyomi',    n:'課題への興味',                 s:'おもしろそう・知りたいと思うこと'},
+  {k:'shiko',    n:'何のために学ぶか',             s:'この学習が、自分の何につながるか'},
+  {k:'kankyo',   n:'環境の調節',                   s:'場所・道具・いっしょに学ぶ人をどう変えたか'},
+  {k:'kimochi',  n:'気持ちの調節',                 s:'前向きになれないとき試すもの'},
+  {k:'sokushin', n:'やる気を高める工夫',           s:'あきたとき・疲れたときにしたこと'},
+  {k:'manzoku',  n:'満足したこと',                 s:'満足したこと・しなかったこと'},
+  /* v2.9 確認を項目ごとに（旧「確認タイムのチェック」を分けたもの） */
+  {k:'ck_task',  n:'課題・目標の確認',             s:'課題の解決・目標の達成に向けて順調か'},
+  {k:'ck_method',n:'学習の方法・方略の確認',       s:'学習の方法は適切か', min:2},
+  {k:'ck_time',  n:'時間配分の確認',               s:'時間配分は予定通りか'},
+  {k:'ck_env',   n:'環境の確認',                   s:'学習している環境は適切か', min:2},
+  {k:'ck_feel',  n:'気持ちの確認',                 s:'学習に向かう気持ちは前向きか'},
+  /* v2.11 指定調整（Lv.1）だけ：導入で1つ選び、展開で確認・調節する */
+  {k:'wakaru',   n:'わかっていること／わからないこと', s:'', max:3},
+  {k:'nanini',   n:'何について振り返る？',          s:'課題・目標・方法・時間・環境・気持ちから選ぶ', max:3},
+  {k:'todo',     n:'次の授業ですること（ToDo）',     s:'', max:3},
+  {k:'kiin',     n:'評価の原因・理由を考える',     s:'うまくいった理由・うまくいかなかった理由', fixed:true},
+  {k:'tekiyo',   n:'次の授業で自分が変わること',   s:'次に活かすこと', fixed:true},
+  {k:'kaiketsu', n:'課題の解決度（1〜5）',          s:'単元のまとめ', min:4},
+  {k:'focus',    n:'今日とくに気をつけること', s:'下のボタンで1つ選ぶ。子どもは展開でそれを確認・調節する', only:1}
+];
+var FOCUS = [
+  {n:'時間配分',         ck:'ck_time',   adj:'ch_time'},
+  {n:'学習の方法・方略', ck:'ck_method', adj:'ch_method'},
+  {n:'環境',             ck:'ck_env',    adj:'kankyo'},
+  {n:'気持ち',           ck:'ck_feel',   adj:'kimochi'}
+];
+var CK_KEYS = ['ck_task','ck_method','ck_time','ck_env','ck_feel'];
+/* 確認タイムの各項目（CHECKS_B／CHECKS_A の番号）→ どの欄で出すか */
+var CK_MAP_B = ['ck_task','ck_task','ck_method','ck_time','ck_env','ck_feel'];
+var CK_MAP_A = ['ck_task','ck_task','ck_time','ck_feel'];
+/* 追加した欄の中身（子どもの画面） */
+var EXTRA = {
+  kyomi:   {n:'課題興味 ― この課題で、おもしろそう・知りたいと思うこと', e:'おもしろそう・しりたいと おもう こと'},
+  shiko:   {n:'目標志向 ― 何のために学ぶか（この学習が、自分の何につながるか）', e:'なんの ために まなぶか'},
+  kankyo:  {n:'環境調節 ― 学習している環境をどう変えましたか', e:'まわりを どう かえたか',
+            chips:['場所をかえた','道具をかえた','いっしょに学ぶ人をかえた','かえなかった']},
+  kimochi: {n:'情動調節 ― 前向きになれないとき、試したもの', e:'きもちを ととのえる ために したこと',
+            chips:['深呼吸','脈を感じる','水分を取る','目を閉じる','伸びをする','体を動かす','歩く','困難から離れる','意味を考え直す','成果を認める'],
+            sub:'自分で考えた気持ちの調節', sube:'じぶんで かんがえた きもちの ととのえかた'},
+  sokushin:{n:'興味促進 ― あきたとき・疲れたときにしたこと', e:'やるきを だす ために したこと',
+            chips:['自分にごほうびを決めた','小さな目標を立てた','やり方を工夫しておもしろくした','学ぶ意味を思い出した']},
+  ch_time:  {n:'実行調節（時間配分） ― 時間をどう直しましたか', e:'じかんを どう なおしたか',
+             chips:['時間をのばした','時間をちぢめた','順番をかえた','かえなかった']},
+  ch_method:{n:'実行調節（学習の方法・方略） ― やり方をどう変えましたか', e:'やりかたを どう かえたか',
+             chips:['やり方をかえた','友だちに聞いた','教科書や資料を見直した','かえなかった']},
+  manzoku: {n:'自己満足 ― 満足したこと・しなかったこと', e:'まんぞく した こと・しなかった こと'}
+};
+var GOAL_CHIPS = ['〜ができるようになる','〜がわかるようになる','〜のやり方を身につける','〜を説明できるようになる'];
+var GOOD_CHIPS = ['手順を書いて確かめた','集中してできた','友だちに聞いた','やり方を変えた','時間を守れた'];
+var BAD_CHIPS  = ['時間が足りなかった','最後の確かめがたりなかった','集中できなかった','やり方が合わなかった','わからないままにした'];
+var WHY_CHIPS  = ['思ったよりむずかしかった','思ったより早く終わった','やり方を変えた','友だちに聞いた','場所や道具を変えた','時間が足りなくなった'];
+var CHECKS_A = ['課題の解決に向けて順調に進んでいるか','目標の達成に向けて順調に進んでいるか','時間配分は予定通りか','学習に向かう気持ちは前向きか'];
+var CHECKS_B = ['課題の解決に向けて順調に進んでいるか','目標の達成に向けて順調に進んでいるか','学習の方法は適切か','時間配分は予定通りか','学習している環境は適切か','学習に向かう気持ちは前向きか'];
+var COLORS = ['#3d6e80','#b8802f','#6d7d3e','#7a5a86','#a06050','#4a7a6a'];
+var DEFAULT_F = '111100000000';
+/* v2.28：選択調整（Lv.2）の探究プロセスと、やり方（方法）の候補。前の版（Self-regulate Forms）の Lv.2 と同じ */
+var PROCS = ['課題設定','情報の収集','整理・分析','まとめ・表現'];
+var METHODS = {
+  '課題設定':['課題の発見（身の回りの問題に気づく）','疑問・もやもや・不思議を言葉にする','課題マップ（関連する問いを広げる）','KWLチャート（知っていること・知りたいこと）'],
+  '情報の収集':['教科書・資料集を読む','本・図鑑・百科事典で調べる','インターネットで検索する','インタビュー・アンケートを行う','観察・実験・体験する','写真・動画・地図を見る','グラフ・統計データを読む','人に聞く'],
+  '整理・分析':['ベン図（共通点・相違点を整理する）','Xチャート・Yチャート（複数の視点で分類）','クラゲチャート（理由を広げる）','フィッシュボーン（原因と結果）','ピラミッドチャート（根拠と主張）','PMIチャート（良い点・悪い点・興味深い点）','バタフライチャート（賛否・対比）','データの比較・グラフ化','マトリクス（二軸で整理）','関係図・マインドマップ'],
+  'まとめ・表現':['レポート・文章にまとめる','ポスター・壁新聞をつくる','プレゼンテーション資料をつくる','紙芝居・絵本にまとめる','動画・音声で表現する','劇・ロールプレイで発表する','提案書・計画書をつくる','モデル・作品をつくる']
+};
+/* 欄の並び＝見通す→実行する→振り返る。lt＝調整方略リストのプロセス ＞ サブプロセス（正本：designer-ai-proxy/src/catalog.js） */
+var FIELD_ORDER = [
+  {ph:'① 見通す', c:'p1', procs:'課題・目標・計画', items:[
+    ['bunkai',   '課題 ＞ 課題理解'],
+    ['wakaru',   '課題 ＞ 課題理解'],
+    ['kyomi',    '課題 ＞ 課題興味（動機づけ）'],
+    ['goal',     '目標 ＞ 目標設定'],
+    ['bdr',      '目標 ＞ 目標志向'],
+    ['shiko',    '目標 ＞ 目標志向（動機づけ）'],
+    ['yoki',     '目標 ＞ 結果予期（動機づけ）'],
+    ['plan',     '計画 ＞ 計画立案'],
+    ['koryoku',  '計画 ＞ 自己・集団効力（動機づけ）']]},
+  {ph:'② 実行する', c:'p2', procs:'確認・調節', items:[
+    ['ck_task',  '確認 ＞ 実行確認'],
+    ['ck_method','確認 ＞ 実行確認'],
+    ['ck_time',  '確認 ＞ 実行確認'],
+    ['ck_env',   '確認 ＞ 環境確認'],
+    ['ck_feel',  '確認 ＞ 情動・興味確認'],
+    ['memo',     '確認 ＞ 実行確認'],
+    ['change',   '調節 ＞ 実行調節'],
+    ['kankyo',   '調節 ＞ 環境調節'],
+    ['kimochi',  '調節 ＞ 情動調節'],
+    ['sokushin', '調節 ＞ 興味促進（動機づけ）']]},
+  {ph:'③ 振り返る', c:'p3', procs:'評価・帰属・適用', items:[
+    ['tassei',   '評価 ＞ 自己・相互評価'],
+    ['nanini',   '評価 ＞ 自己・相互評価'],
+    ['kaiketsu', '評価 ＞ 自己・相互評価'],
+    ['kiin',     '帰属 ＞ 原因帰属'],
+    ['manzoku',  '帰属 ＞ 自己・相互満足（動機づけ）'],
+    ['tekiyo',   '適用 ＞ 適用・適応'],
+    ['todo',     '適用 ＞ 適用']]},
+  {ph:'仲間との調整（見通す〜振り返る）', c:'', procs:'', items:[
+    ['group',    'We：社会的に共有された調整']]}
+];
+/* Lv.0・Lv.1 でいつも出す3つ */
+var BASE3 = ['goal','furikaeri','tassei'];
+var PROC_SUBS = {'課題':'課題理解・課題興味','目標':'目標設定・目標志向・結果予期','計画':'計画立案・自己・集団効力',
+  '確認':'実行確認・環境確認・情動・興味確認','調節':'実行調節・環境調節・情動調節・興味促進',
+  '評価':'自己・相互評価','帰属':'原因帰属・自己・相互満足','適用':'適用・適応','We':'社会的に共有された調整'};
+function procOf(it){ return it[0] === 'group' ? 'We' : it[1].split(' ＞ ')[0]; }
+var prevCheck = 20;
+var subOther = false;
+
+/* ---------- 状態 ---------- */
+var T = {lv:1, k:'', t:'', q:'', m:45, c:20, a:[], f:DEFAULT_F, h:4, ht:[], fc:0, ez:0, gv:0, ap:[]};
+var S = null;
+var easy = false;
+var uidSeq = 0;
+
+function flagOn(i){ return T.f.charAt(i) === '1'; }
+function setFlag(i,v){ var a=T.f.split(''); while(a.length<FIELDS.length) a.push('0'); a[i]=v?'1':'0'; T.f=a.join(''); }
+function fidx(key){ for(var i=0;i<FIELDS.length;i++) if(FIELDS[i].k===key) return i; return -1; }
+function anyCkFlag(){ return CK_KEYS.some(function(k){ return flagOn(fidx(k)); }); }
+function ckOn(k){ return anyCkFlag() ? flagOn(fidx(k)) : flagOn(fidx('checklist')); }
+function checkVisible(isB, i){ return ckOn((isB ? CK_MAP_B : CK_MAP_A)[i]); }
+function setAllCk(v){ CK_KEYS.forEach(function(k){ setFlag(fidx(k), v); }); setFlag(fidx('checklist'), false); }
+function lessonCheckList(){ return T.lv >= 1 ? CHECKS_B : CHECKS_A; }
+function lessonCheckVisible(i){
+  if (T.lv === 1){
+    var k = CK_MAP_B[i];
+    if (k === 'ck_time') return ckOn('ck_time');
+    return on('focus') && FOCUS[T.fc] != null && FOCUS[T.fc].ck === k;
+  }
+  return checkVisible(T.lv >= 2, i);
+}
+function on(key){
+  if (key === 'checklist') return CK_KEYS.some(ckOn);
+  return flagOn(fidx(key));
+}
+function isUnit(){ return !!LEVELS[T.lv].unit; }
+
+/* ---------- 配布データの符号化 ---------- */
+function esc(s){ return String(s==null?'':s).replace(/%/g,'%25').replace(/\|/g,'%7C').replace(/;/g,'%3B'); }
+function unesc(s){ return String(s==null?'':s).replace(/%3B/g,';').replace(/%7C/g,'|').replace(/%25/g,'%'); }
+function b64e(str){
+  var b = new TextEncoder().encode(str), s = '';
+  for (var i=0;i<b.length;i++) s += String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64d(str){
+  var s = atob(str.replace(/-/g,'+').replace(/_/g,'/'));
+  var b = new Uint8Array(s.length);
+  for (var i=0;i<s.length;i++) b[i] = s.charCodeAt(i);
+  return new TextDecoder().decode(b);
+}
+function packT(){
+  return b64e(['3',T.lv,esc(T.k),esc(T.t),esc(T.q),T.m,T.c,T.a.map(esc).join(';'),T.f,T.h,
+                (T.ht||[]).map(esc).join(';'), (T.fc==null ? 0 : T.fc), (T.ez ? 1 : 0), (T.gv || 0), (T.ap||[]).join(';'), (T.sn||[]).join(';')].join('|'));
+}
+function unpackT(code){
+  var p = b64d(code).split('|');
+  if (p[0] !== '2' && p[0] !== '3') throw new Error('形式が違います');
+  var f = p[8] || DEFAULT_F;
+  while (f.length < FIELDS.length) f += '0';
+  return {lv:+p[1], k:unesc(p[2]), t:unesc(p[3]), q:unesc(p[4]), m:+p[5], c:+p[6],
+          a:(p[7]?p[7].split(';').map(unesc):[]), f:f, h:(+p[9] || 4),
+          ht:(p[10]!=null && p[10]!=='' ? p[10].split(';').map(unesc) : []),
+          fc:(p[11]!=null && p[11]!=='' ? +p[11] : 0), ez:(p[12]==='1' ? 1 : 0),
+          gv:(p[13]!=null && p[13]!=='' ? +p[13] : 1),   /* 古いリンクは「送る」として開く */
+          ap:(p[14] ? p[14].split(';').map(Number) : []),
+          /* v2.31 方略番号（先生の家が選んだ調整方略の番号。子どもには見せず、「先生にわたす」記録にのせる） */
+          sn:(p[15] ? p[15].split(';').map(function(x){ return String(x).trim(); }).filter(Boolean) : [])};
+}
+
+/* ---------- 画面の切り替え ---------- */
+function show(id){
+  ['screen-teacher','screen-student','screen-sheet'].forEach(function(x){
+    document.getElementById(x).classList.toggle('hide', x !== id);
+  });
+  document.getElementById('backbtn').classList.toggle('hide', id !== 'screen-sheet');
+  document.getElementById('whoami').textContent =
+    id === 'screen-teacher' ? '先生の画面' : (id === 'screen-sheet' ? '1枚シート' : '');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function showStudent(){ show('screen-student'); }
+
+/* ---------- 画面A｜配る ---------- */
+function renderTeacher(){
+  var lp = document.getElementById('lvpick'); lp.innerHTML = '';
+  LEVELS.forEach(function(L,i){
+    var b = document.createElement('button');
+    b.className = 'lv' + (T.lv===i ? ' on' : '');
+    b.innerHTML = '<b>'+L.n+'</b><small>'+L.d+'</small>';
+    b.onclick = function(){ T.lv = i; applyLevelDefaults(); renderTeacher(); };
+    lp.appendChild(b);
+  });
+  var sc = document.getElementById('subjects'); sc.innerHTML = '';
+  if (T.k && SUBJECTS.indexOf(T.k) < 0) subOther = true;   /* 一覧にない教科＝その他 */
+  SUBJECTS.forEach(function(s){
+    var b = document.createElement('button');
+    b.className = 'chip' + (!subOther && T.k===s ? ' on' : '');
+    b.textContent = s;
+    b.onclick = function(){ subOther = false; T.k = (T.k===s ? '' : s); renderTeacher(); };
+    sc.appendChild(b);
+  });
+  /* v2.22：その他（自由に入力） */
+  var ob = document.createElement('button');
+  ob.className = 'chip' + (subOther ? ' on' : ''); ob.textContent = 'その他';
+  var oi = document.getElementById('t-subother');
+  ob.onclick = function(){
+    if (subOther){ subOther = false; T.k = ''; oi.value = ''; renderTeacher(); return; }
+    subOther = true; T.k = oi.value.trim(); renderTeacher(); setTimeout(function(){ oi.focus(); }, 0);
+  };
+  sc.appendChild(ob);
+  oi.classList.toggle('hide', !subOther);
+  if (subOther && document.activeElement !== oi) oi.value = T.k;
+  oi.oninput = function(){ T.k = oi.value.trim(); };
+  var L = LEVELS[T.lv], unit = isUnit();
+
+  document.getElementById('hourswrap').classList.toggle('hide', !unit);
+  document.getElementById('minlabel').textContent = unit ? '1時間の授業時間' : '授業の時間';
+  document.getElementById('taskwrap').classList.toggle('hide', T.lv === 5);
+  document.getElementById('tasknote').classList.toggle('hide', T.lv !== 5);
+  document.getElementById('tasklabel').textContent =
+    unit ? '単元の課題（先生が示すもの）' : '今日の課題（先生が示すもの）';
+
+  document.getElementById('hourtaskcard').classList.toggle('hide', T.lv !== 4);
+  if (T.lv === 4) renderHourTasks();
+
+  var hasActInput = (L.act === 'fixed' || L.act === 'choice');
+  document.getElementById('actcard').classList.toggle('hide', !hasActInput);
+  document.getElementById('actnotecard').classList.toggle('hide', hasActInput || !L.an);
+  document.getElementById('actnote').textContent = L.an || '';
+  document.getElementById('actlabel').textContent =
+    L.act==='choice' ? '③ 子どもが選べる活動の候補' : '③ 今日の活動（先生が決めるもの）';
+  document.getElementById('acthint').textContent = L.ah;
+  renderTActs();
+
+  renderFieldToggles();
+  renderCheckNone();
+  renderGivePick();
+  var ez = document.getElementById('ezpick'); ez.innerHTML = '';
+  ['ふつう','やさしいことば'].forEach(function(n, j){
+    var c = document.createElement('button'); c.className = 'chip' + ((T.ez ? 1 : 0) === j ? ' on' : '');
+    c.textContent = n; c.onclick = function(){ T.ez = j; renderTeacher(); }; ez.appendChild(c);
+  });
+  document.getElementById('sharebox').classList.add('hide');
+  document.getElementById('basewrap').classList.toggle('hide', !isLocalFile());
+}
+/* ---------- 子どもの画面に出す欄（段階ごとのきまり） ---------- */
+function extraKeys(){ /* Lv.1 で、いつもの3つ以外にオンになっている欄 */
+  return FIELDS.filter(function(F,i){ return flagOn(i) && BASE3.indexOf(F.k) < 0 && fieldShown(F.k); })
+               .map(function(F){ return F.k; });
+}
+function fieldShown(key){
+  var F = FIELDS[fidx(key)], L = LEVELS[T.lv];
+  if (key === 'plan' && L.act === 'none') return false;
+  if (F.max != null && T.lv > F.max) return false;
+  if (F.min != null && T.lv < F.min) return false;
+  if (F.only != null && T.lv !== F.only) return false;
+  if (key === 'focus') return false;   /* v2.13：独立したマスは出さない（指定調整の「今日の計画・時間配分」の中で選ぶ） */
+  return true;
+}
+function fieldState(key){
+  var F = FIELDS[fidx(key)];
+  if (F.fixed) return {fixed:true};
+  if (T.lv <= 1 && BASE3.indexOf(key) >= 0) return {fixed:true};
+  if (T.lv === 0) return {dis:true, why:'一斉学習では選べません'};
+  if (key.indexOf('ck_') === 0 && T.c === 0) return {dis:true, why:'確認タイムが「なし」のため出せません'};
+  if (T.lv === 1){
+    if (key === 'plan' || key === 'ck_time') return {fixed:true};
+    if (key === 'focus') return {};
+    return {dis:true, why:'指定調整では選べません'};
+  }
+  if (F.fixed) return {fixed:true};
+  return {};
+}
+function renderFieldToggles(){
+  var tg = document.getElementById('fieldtgs'); tg.innerHTML = '';
+  document.getElementById('fieldhint').textContent =
+    T.lv === 0 ? '一斉学習では「自分の目標」「振り返り」「目標の達成度」の3つだけを出します。ほかの欄は選べません。' :
+    T.lv === 1 ? '指定調整では、いつもの3つ（自分の目標・振り返り・目標の達成度）に「今日の計画・時間配分」と「時間配分の確認」を必ず出します。「今日の計画・時間配分」の下のボタンで、今日とくに気をつけることを時間配分・学習の方法・方略・環境・気持ちから1つ選びます。子どもは展開でそれを確認し、調節します。' :
+    '見通す→実行する→振り返るの順に、調整方略リストのプロセス（課題・目標・計画／確認・調節／評価・帰属・適用）ごとに並んでいます。押すと子どもの画面に出ます。';
+  FIELD_ORDER.forEach(function(G){
+    var items = G.items.filter(function(it){ return fieldShown(it[0]); });
+    if (!items.length) return;
+    var h = Object.assign(document.createElement('div'), {className:'tgh ' + G.c, textContent:G.ph});
+    if (G.procs) h.appendChild(Object.assign(document.createElement('span'), {className:'ps', textContent:'　' + G.procs}));
+    tg.appendChild(h);
+    var lastP = null;
+    items.forEach(function(it){
+      var pr = procOf(it);
+      if (pr !== lastP){
+        var ph = document.createElement('div'); ph.className = 'tgp';
+        ph.innerHTML = '<span class="pn">' + (pr === 'We' ? '仲間と' : pr) + '</span><span class="ps">' + (PROC_SUBS[pr] || '') + '</span>';
+        tg.appendChild(ph); lastP = pr;
+      }
+      var i = fidx(it[0]), F = FIELDS[i], st = fieldState(it[0]);
+      var b = document.createElement('button');
+      b.className = 'tg' + ((flagOn(i) || st.fixed) ? ' on' : '') + (st.fixed ? ' fixed' : '') + (st.dis ? ' dis' : '');
+      b.innerHTML = '<span class="ck">✓</span><b>' + F.n.replace(/（1〜5）/,'') + '</b>' +
+        (st.fixed ? '<small>いつも出す</small>' : (F.s ? '<small>' + F.s + '</small>' : '')) +
+        '<span class="lt">リスト：' + it[1] + '</span>' + (st.why ? '<span class="why">' + st.why + '</span>' : '');
+      if (st.fixed || st.dis) b.disabled = true;
+      else b.onclick = function(){ setFlag(i, !flagOn(i)); renderTeacher(); };
+      tg.appendChild(b);
+      if (it[0] === 'plan' && T.lv === 1){
+        setFlag(fidx('focus'), true);
+        var row = document.createElement('div'); row.className = 'tgfc';
+        row.appendChild(Object.assign(document.createElement('span'), {textContent:'今日とくに気をつけること（1つ）：'}));
+        FOCUS.forEach(function(Fo, j){
+          var c = document.createElement('button');
+          c.className = 'chip' + (T.fc === j ? ' on' : ''); c.textContent = Fo.n;
+          c.onclick = function(){ T.fc = j; renderTeacher(); };
+          row.appendChild(c);
+        });
+        tg.appendChild(row);
+      }
+    });
+  });
+}
+/* ---------- 子どもの記入の集め方（v2.24） ---------- */
+var GIVE_WAYS = [
+  {n:'みんなで1つの表に貼る（おすすめ）',
+   how:['先生が表計算ソフト（Google スプレッドシート・Excel など）で新しい表を1つ作り、下の「見出しをコピー」を押して、1行目のいちばん左（A1）に貼ります。',
+        '子どもが書きこめるように共有し、その表のリンクを子どもに知らせます（Classroom などで）。',
+        '子どもは「先生にわたす」の「コピーする」を押し、表の<b>いちばん下の空いている行の、いちばん左（A列）</b>に貼ります。1人1行（Lv.4・5は書いた時間の数だけ行）がふえていきます。',
+        '集まったら、表全体をコピーして「ふりかえり見取りボード」に貼ると、学級の振り返りを見取れます。表のまま読んでもかまいません。']},
+  {n:'Classroom などで送ってもらう',
+   how:['子どもは「先生にわたす」の「コピーする」を押し、先生に言われたところ（Classroom の課題・チャット・Teams など）に貼って送ります。見出しの行と自分の行の2行が貼られます。',
+        '先生は、送られてきたものをまとめてコピーして「ふりかえり見取りボード」に貼ります。見出しの行が何度あっても、見取りボードが1つにまとめます。']},
+  {n:'ファイルで出してもらう',
+   how:['子どもは「先生にわたす」の「ファイルに保存する」を押し、保存されたファイル（regulate_番号_月日.json）を、先生に言われたところ（共有フォルダ・Classroom の課題など）に出します。',
+        '先生は、集まったファイルをまとめて「ふりかえり見取りボード」で読みこみます。']}
+];
+function renderGivePick(){
+  var gp = document.getElementById('gvpick'); gp.innerHTML = '';
+  GIVE_WAYS.forEach(function(W, j){
+    var c = document.createElement('button'); c.className = 'chip' + ((T.gv||0) === j ? ' on' : '');
+    c.textContent = W.n; c.onclick = function(){ T.gv = j; renderTeacher(); }; gp.appendChild(c);
+  });
+  var W = GIVE_WAYS[T.gv||0], box = document.getElementById('gvbox');
+  box.innerHTML = '<b>先生がすること・子どもがすること</b><ol>' + W.how.map(function(h){ return '<li>' + h + '</li>'; }).join('') + '</ol>';
+  if ((T.gv||0) === 0){
+    var hd = document.createElement('div'); hd.className = 'gvhead'; hd.textContent = GIVE_COLS.join('　｜　');
+    box.appendChild(hd);
+    var bt = document.createElement('div'); bt.className = 'btns';
+    var b1 = document.createElement('button'); b1.className = 'btn sm'; b1.textContent = '見出しをコピー';
+    b1.onclick = function(){ copyText(GIVE_COLS.join('\t'), function(ok){ b1.textContent = ok ? 'コピーしました（A1に貼ってください）' : 'コピーできませんでした'; }); };
+    var b2 = document.createElement('button'); b2.className = 'btn ghost sm'; b2.textContent = '見出しだけの表をダウンロード（CSV）';
+    b2.onclick = function(){
+      var a = document.createElement('a');
+      a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\ufeff' + GIVE_COLS.join(',') + '\n');
+      a.download = 'regulate_collect.csv'; document.body.appendChild(a); a.click(); a.remove();
+    };
+    bt.appendChild(b1); bt.appendChild(b2); box.appendChild(bt);
+  }
+}
+function copyText(text, cb){
+  var fb = function(){
+    var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch(e){} ta.remove(); cb(ok);
+  };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ cb(true); }, fb); else fb(); }
+  catch(e){ fb(); }
+}
+
+/* ---------- 確認タイム「なし」 ---------- */
+function renderCheckNone(){
+  var none = (T.c === 0), inp = document.getElementById('t-check');
+  document.getElementById('t-checknone').classList.toggle('on', none);
+  inp.disabled = none;
+  if (none) inp.value = '';
+  else if (!inp.value) inp.value = prevCheck || 20;
+  document.getElementById('t-checkunit').style.opacity = none ? .4 : 1;
+}
+function toggleCheckNone(){
+  var inp = document.getElementById('t-check');
+  if (T.c === 0){ T.c = prevCheck || 20; inp.value = T.c; if (T.lv === 1) setFlag(fidx('ck_time'), true); }
+  else { prevCheck = +inp.value || 20; T.c = 0; setAllCk(false); }
+  renderTeacher();
+}
+function applyLevelDefaults(){
+  var L = LEVELS[T.lv];
+  T.f = DEFAULT_F;
+  if (L.act === 'none') setFlag(fidx('plan'), false);
+  /* 確認と調節が要る段階では、確認タイムと変更の可視化を既定でオンにする */
+  if (T.lv >= 2){ setAllCk(true); setFlag(fidx('change'), true); }
+  if (T.lv >= 4){ setFlag(fidx('bunkai'), true); setFlag(fidx('koryoku'), true); setFlag(fidx('kaiketsu'), true); }
+  if (T.c === 0) setAllCk(false);
+  if (T.lv === 1){
+    setFlag(fidx('plan'), true); setFlag(fidx('focus'), true);
+    if (T.c !== 0) setFlag(fidx('ck_time'), true);
+  }
+  T.a = (L.act==='fixed' || L.act==='choice') ? T.a : [];
+}
+function renderTActs(){
+  var box = document.getElementById('t-acts'); box.innerHTML = '';
+  T.a.forEach(function(name, i){
+    var d = document.createElement('div'); d.className = 'act';
+    d.innerHTML = '<span class="no">'+(i+1)+'</span>';
+    var inp = document.createElement('input'); inp.type='text'; inp.value=name;
+    inp.placeholder = '例：教科書 p.42 の例題を読む';
+    inp.oninput = function(){ T.a[i] = inp.value; };
+    d.appendChild(inp);
+    if (LEVELS[T.lv].act === 'choice'){
+      T.ap = T.ap || [];
+      var ps = document.createElement('select'); ps.className = 'tproc';
+      ps.innerHTML = '<option value="-1">探究プロセスを選ぶ</option>' +
+        PROCS.map(function(p, j){ return '<option value="' + j + '"' + ((T.ap[i] == j && T.ap[i] != null) ? ' selected' : '') + '>' + p + '</option>'; }).join('');
+      ps.onchange = function(){ T.ap[i] = +ps.value; };
+      d.appendChild(ps);
+    }
+    [['↑',-1],['↓',1]].forEach(function(p){
+      var b=document.createElement('button'); b.className='iconbtn'; b.textContent=p[0];
+      b.onclick=function(){ var j=i+p[1]; if(j<0||j>=T.a.length)return;
+        var tmp=T.a[i]; T.a[i]=T.a[j]; T.a[j]=tmp;
+        T.ap = T.ap || []; var tp=T.ap[i]; T.ap[i]=T.ap[j]; T.ap[j]=tp; renderTActs(); };
+      d.appendChild(b);
+    });
+    var del=document.createElement('button'); del.className='iconbtn'; del.textContent='×';
+    del.onclick=function(){ T.a.splice(i,1); (T.ap||[]).splice(i,1); renderTActs(); };
+    d.appendChild(del);
+    box.appendChild(d);
+  });
+  if (!T.a.length) box.innerHTML = '<p class="hint" style="margin:0">「＋ 活動をふやす」で入れてください。</p>';
+}
+function addTAct(v){ T.a.push(v||''); renderTActs(); }
+
+function renderHourTasks(){
+  var box = document.getElementById('t-hourtasks'); box.innerHTML = '';
+  T.ht = T.ht || [];
+  while (T.ht.length < T.h) T.ht.push('');
+  if (T.ht.length > T.h) T.ht = T.ht.slice(0, T.h);
+  for (var i=0;i<T.h;i++) (function(i){
+    var d = document.createElement('div'); d.className = 'act';
+    var no = document.createElement('span'); no.className='no'; no.textContent = i+1;
+    d.appendChild(no);
+    var inp = document.createElement('input'); inp.type='text'; inp.value = T.ht[i] || '';
+    inp.placeholder = '第'+(i+1)+'時の課題（空けておくと子どもが書きます）';
+    inp.oninput = function(){ T.ht[i] = inp.value; };
+    d.appendChild(inp);
+    box.appendChild(d);
+  })(i);
+}
+
+function readTeacherInputs(){
+  T.t = document.getElementById('t-unit').value;
+  T.q = (T.lv === 5) ? '' : document.getElementById('t-task').value;
+  T.m = +document.getElementById('t-min').value || 45;
+  T.c = (document.getElementById('t-checknone').classList.contains('on')) ? 0 : (+document.getElementById('t-check').value || 20);
+  T.h = +document.getElementById('t-hours').value || 4;
+  T.ht = (T.ht||[]).slice(0, T.h);
+  var keep = T.a.map(function(x){ return !!(x && x.trim()); });
+  T.ap = (T.ap||[]).filter(function(x, i){ return keep[i]; });
+  T.a = T.a.filter(function(x, i){ return keep[i]; });
+  T.ap = T.a.map(function(x, i){ return (T.ap[i] == null || isNaN(T.ap[i])) ? -1 : T.ap[i]; });
+}
+function isLocalFile(){ return location.protocol === 'file:'; }
+function baseURL(){
+  if (isLocalFile()){
+    var v = (document.getElementById('t-base').value || '').trim();
+    if (v) return v.split('#')[0];
+  }
+  return location.href.split('#')[0];
+}
+function shareURL(){ return baseURL() + '#d=' + packT(); }
+function makeShare(){
+  readTeacherInputs();
+  if (T.lv === 5){
+    if (!T.t.trim()) { alert('「単元名」を入れてください。'); return; }
+  } else if (!T.q.trim()) {
+    alert(isUnit() ? '「単元の課題」を入れてください。' : '「今日の課題」を入れてください。'); return;
+  }
+  var url = shareURL();
+  document.getElementById('shareurl').value = url;
+  document.getElementById('sharebox').classList.remove('hide');
+  var n;
+  try { n = QR.draw(document.getElementById('qr'), url, 560); }
+  catch(e){
+    document.getElementById('qrinfo').textContent =
+      'QRコードにするには文字が多すぎます。活動の名前や各時間の内容を短くするか、上のリンクをそのまま配ってください（リンクは使えます）。';
+    var cq = document.getElementById('qr'); try { cq.width = cq.width; } catch(e2){}
+    renderTActs(); return;
+  }
+  document.getElementById('qrinfo').textContent =
+    'QRコード：' + n + '×' + n + 'モジュール。' + (n > 101 ? '細かいQRです。「QRを大きく映す」で大きく映すか、リンクを配ってください。' : '小さくて読み取りにくいときは「QRを大きく映す」で投影してください。') +
+    (isLocalFile() ? '　※このQRは「公開したときのURL」で作っています。サイトに上げるまでは開けません。' : '');
+  renderTActs();
+}
+function copyUrl(){
+  var t = document.getElementById('shareurl'); t.select();
+  try { document.execCommand('copy'); alert('リンクをコピーしました。'); }
+  catch(e){ alert('コピーできませんでした。リンクを選んでコピーしてください。'); }
+}
+function bigQR(){
+  QR.draw(document.getElementById('qrbig'), document.getElementById('shareurl').value, 900);
+  document.getElementById('qrfull').classList.add('on');
+}
+document.addEventListener('change', function(ev){
+  if (ev.target && ev.target.id === 't-hours' && T.lv === 4){
+    var h = +ev.target.value || 4;
+    if (h !== T.h){ T.h = h; renderHourTasks(); }   /* 変わったときだけ組み直す（入力中の値を消さない） */
+  }
+});
+function openAsStudent(){ readTeacherInputs(); location.hash = 'd=' + packT(); boot(); }
+/* ※「子どもの画面を見る」「枠を印刷して配る」は、いま開いているファイルのまま切り替えるので
+   パソコン内のファイルでも動きます。QRだけが公開URLを必要とします。 */
+function printBlank(){
+  readTeacherInputs();
+  if (T.lv !== 5 && !T.q.trim()) { alert('課題を入れてください。'); return; }
+  location.hash = 'd=' + packT(); boot();
+  setTimeout(function(){ window.print(); }, 300);
+}
+</script>
+<script>
+/* ================================================================
+   画面B｜学ぶ　＋　画面C｜1枚シート
+   ================================================================ */
+
+/* ---------- 小道具 ---------- */
+function E(tag, cls, txt){ var e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e; }
+function LBL(n,e){ var l=E('label','f',n); l.setAttribute('data-n',n); l.setAttribute('data-e',e||n); return l; }
+function TA(val,set,ph){ var t=E('textarea'); t.value=val||''; if(ph)t.placeholder=ph;
+  t.oninput=function(){ set(t.value); saveS(); }; return t; }
+function TX(val,set,ph){ var t=E('input'); t.type='text'; t.value=val||''; if(ph)t.placeholder=ph;
+  t.oninput=function(){ set(t.value); saveS(); }; return t; }
+function todayStr(){ var d=new Date();
+  return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function nid(){ return 'c' + (++uidSeq); }
+function hourTask(i){ return (T.ht && T.ht[i]) ? String(T.ht[i]).trim() : ''; }
+function copyActs(a){ return a.map(function(x){ return {id:x.id,on:x.on,name:x.name,how:x.how,
+  hs:(x.hs||[]).slice(), hother:x.hother, hx:x.hx, place:x.place,min:x.min}; }); }
+/* 選択調整の活動の探究プロセス（先生のひな形の何番目の候補か） */
+function actProc(a){ var m = /^a(\d+)$/.exec(a.id||''); if (!m || !T.ap) return -1; var v = T.ap[+m[1]]; return (v == null || isNaN(v)) ? -1 : v; }
+function howText(a){
+  var opts = METHODS[PROCS[actProc(a)]] || [];
+  var xs = (a.hs||[]).slice().sort(function(x,y){ return x-y; }).map(function(k){ return opts[k]; }).filter(Boolean);
+  if (a.hother && String(a.hx||'').trim()) xs.push(String(a.hx).trim());
+  return xs.join('、');
+}
+
+/* ---------- 追加した欄（v2.8） ---------- */
+function xData(store, key){ store.x = store.x || {}; return store.x[key] || (store.x[key] = {c:[], t:''}); }
+function buildExtra(box, key, store){
+  var X = EXTRA[key], d = xData(store, key);
+  box.appendChild(LBL(X.n, X.e));
+  if (X.chips){ var cr = E('div','chips'); box.appendChild(cr); chipRow(cr, X.chips, d.c); }
+  if (X.sub) box.appendChild(LBL(X.sub, X.sube));
+  var ta = TA(d.t, function(v){ d.t = v; }, (X.chips && !X.sub) ? 'ことばで書いてもかまいません' : '');
+  if (X.chips && !X.sub) ta.style.marginTop = '9px';
+  box.appendChild(ta);
+}
+function xText(store, key){
+  var X = EXTRA[key], d = (store.x && store.x[key]) || {c:[], t:''};
+  var c = X.chips ? d.c.map(function(i){ return X.chips[i]; }).join('・') : '';
+  return [c, d.t].filter(Boolean).join('\n');
+}
+var X_LESSON = ['kyomi','shiko','kankyo','kimochi','sokushin','manzoku'];
+var NANINI = ['課題','目標','方法','時間','環境','気持ち'];
+
+/* ---------- 初期状態 ---------- */
+function teacherActs(){
+  var L = LEVELS[T.lv], out = [];
+  if (L.act==='fixed')  out = T.a.map(function(n,i){ return {id:'a'+i, on:true,  name:n, place:'', min:''}; });
+  if (L.act==='choice') out = T.a.map(function(n,i){ return {id:'a'+i, on:false, name:n, place:'', min:''}; });
+  return out;
+}
+function blankHour(){
+  return {task:'', goal:'', acts:[], plan0:null, whychips:[], why:'', checks:[], memo:'',
+          good:'', goodwhy:'', bad:'', badwhy:'', next:'', open:false};
+}
+function blankS(){
+  var s = {name:'', cls:'', date:todayStr(), goalchip:-1, goal:'', be:'', do_:'', reg:'',
+           bunkai:'', yoki:'', acts:teacherActs(), plan0:null, whychips:[], why:'',
+           ko:0, checks:[], memo:'', ta:0, goodchips:[], good:'', badchips:[], bad:'', next:'',
+           no:'', goodwhy:'', badwhy:'', ph:0};
+  if (isUnit()){
+    s.utask=''; s.upurpose=''; s.ubunkai=''; s.ugoal=''; s.uko=0;
+    s.members=''; s.roles=''; s.ugood=''; s.ubad=''; s.unext=''; s.ushared=''; s.ugoodwhy=''; s.ubadwhy='';
+    s.hours=[]; for(var i=0;i<T.h;i++){ var h=blankHour(); h.open=(i===0); s.hours.push(h); }
+  }
+  return s;
+}
+function storeKey(){ return 'rf2:' + packT(); }
+function saveS(){ try { localStorage.setItem(storeKey(), JSON.stringify(S)); } catch(e){} }
+function loadS(){ try { var v=localStorage.getItem(storeKey()); if(v) return JSON.parse(v); } catch(e){} return null; }
+
+/* ---------- 活動エディタ（共通） ---------- */
+function renderActs(box, arr, mode, editable, changed){
+  /* 並び＝紙と同じ：やること → やり方（方法・方略） → 場所 → 時間（v2.17） */
+  /* v2.23：書いている途中で描き直しても、カーソルを同じ欄に戻す（数字が1文字しか入らない不具合の修正） */
+  var ae = document.activeElement, fk = ae && ae.getAttribute ? ae.getAttribute('data-fk') : null, ss = null;
+  try { ss = ae.selectionStart; } catch(e){}
+  box.innerHTML = '';
+  arr.forEach(function(a,i){
+    var d = E('div','act' + (editable ? '' : ' ro'));
+    /* 1行目：番号（またはチェック）・やること・× */
+    if (mode === 'choice'){
+      var sel = a.on !== false;
+      var pk = E('button','pick' + (sel ? ' on' : ''), sel ? '✓ やる' : 'えらぶ');
+      pk.disabled = !editable;
+      pk.onclick = function(){ a.on = !sel; changed(); };
+      d.appendChild(pk);
+      if (!sel) d.classList.add('off');
+    } else {
+      d.appendChild(E('span','no', String(i+1)));
+    }
+    if (mode === 'free'){
+      var nm = E('input','nm'); nm.setAttribute('data-fk', a.id + '|nm'); nm.type='text'; nm.value=a.name||''; nm.placeholder='やること';
+      nm.disabled = !editable;
+      nm.oninput = function(){ a.name = nm.value; saveS(); };
+      d.appendChild(nm);
+    } else {
+      var sp = E('span',null,a.name); sp.style.flex='1 1 180px'; d.appendChild(sp);
+      if (mode === 'choice' && actProc(a) >= 0) d.appendChild(E('span','ptag', PROCS[actProc(a)]));
+    }
+    if (mode === 'free' && editable){
+      var del = E('button','iconbtn','×');
+      del.onclick = function(){ arr.splice(i,1); changed(); };
+      d.appendChild(del);
+    }
+    var skip2 = (mode === 'choice' && a.on === false);   /* えらんでいない候補は1行だけ */
+    if (mode !== 'fixed' && !skip2) d.appendChild(E('div','brk'));   /* 指定調整は1行（やること・時間） */
+    /* 2行目：やり方（方法・方略）→ 場所 → 時間。指定調整（先生が決めた活動）は時間だけ（v2.25） */
+    if (mode === 'fixed' || skip2){
+      /* やり方・場所の欄は出さない */
+    } else if (editable && mode === 'choice' && actProc(a) >= 0){
+      /* v2.28：探究プロセスのやり方（方法）の候補から選ぶ。その他は書ける */
+      var opts = METHODS[PROCS[actProc(a)]];
+      a.hs = a.hs || [];
+      var hc = E('div','howwrap howchips');
+      hc.appendChild(E('span','hcl','やり方（方法・方略）をえらぶ ― ' + PROCS[actProc(a)]));
+      opts.concat(['その他']).forEach(function(o, k){
+        var isOther = (k === opts.length), onNow = isOther ? !!a.hother : a.hs.indexOf(k) >= 0;
+        var c = E('button','chip' + (onNow ? ' on' : ''), o);
+        c.onclick = function(){
+          if (isOther) a.hother = !a.hother;
+          else { var p = a.hs.indexOf(k); if (p >= 0) a.hs.splice(p,1); else a.hs.push(k); }
+          a.how = howText(a); changed();
+        };
+        hc.appendChild(c);
+      });
+      if (a.hother){
+        var ho = E('input','how'); ho.setAttribute('data-fk', a.id + '|hx'); ho.type='text'; ho.value = a.hx || '';
+        ho.placeholder = 'その他のやり方を書く';
+        ho.oninput = function(){ a.hx = ho.value; a.how = howText(a); saveS(); };
+        ho.onchange = function(){ setTimeout(changed, 0); };
+        hc.appendChild(ho);
+      }
+      d.appendChild(hc);
+    } else if (editable){
+      var hw = E('div','howwrap');
+      var hi = E('input','how'); hi.setAttribute('data-fk', a.id + '|how'); hi.type='text'; hi.value = a.how||''; hi.placeholder = 'やり方（方法・方略）';
+      hi.oninput = function(){ a.how = hi.value; saveS(); };
+      hi.onchange = function(){ setTimeout(changed, 0); };   /* 次に押した欄にカーソルが入ってから描き直す */
+      hw.appendChild(hi); d.appendChild(hw);
+    } else {
+      d.appendChild(E('div','howro', a.how ? ('やり方（方法・方略）：' + a.how) : 'やり方（方法・方略）：—'));
+    }
+    if (mode !== 'fixed' && !skip2){
+      var pl = E('select'); pl.style.flex='0 1 155px'; pl.disabled = !editable;
+      pl.innerHTML = '<option value="">場所</option>' + PLACES.map(function(p){
+        return '<option'+((a.place===p)?' selected':'')+'>'+p+'</option>'; }).join('');
+      pl.onchange = function(){ a.place = pl.value; changed(); };
+      d.appendChild(pl);
+    }
+    var mw = E('span','mins');
+    var mi = E('input'); mi.setAttribute('data-fk', a.id + '|min'); mi.type='number'; mi.min='0'; mi.max='180'; mi.step='5';
+    mi.value = a.min||''; mi.disabled = !editable;
+    mi.oninput = function(){ a.min = mi.value; changed(); };
+    mw.appendChild(mi); mw.appendChild(document.createTextNode('分'));
+    if (!skip2) d.appendChild(mw);
+    box.appendChild(d);
+  });
+  if (fk){
+    var back = box.querySelector('[data-fk="' + fk + '"]');
+    if (back){ back.focus(); try { if (ss != null) back.setSelectionRange(ss, ss); } catch(e){} }
+  }
+  if (!arr.length){
+    box.appendChild(E('p','lead', mode==='free' ? 'まだ活動がありません。「＋ 活動をふやす」でつくりましょう。' : 'まだ活動がありません。'));
+  }
+}
+/* ====== v2.30 タイマー（レギュレイトタイマー v1.4 と同じしくみ：はじめる・一時停止・おわる・チャイム） ======
+   記録は端末の中（S または その時間 H の tm）だけ。先生にわたす13列は変えない */
+var TM = {store:null, redraw:null, ac:null, wake:null, iv:null};
+function tmNow(){ return Date.now(); }
+function tmElapsed(cur){ return (cur.accum||0) + (cur.run ? (tmNow() - cur.start) : 0); }
+function fmtMS(sec){ sec = Math.max(0, Math.round(sec)); var m = Math.floor(sec/60), s = sec % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+function tmChime(){
+  try {
+    if (!TM.ac) TM.ac = new (window.AudioContext || window.webkitAudioContext)();
+    var ac = TM.ac, t0 = ac.currentTime;
+    [[660,0],[880,0.18],[660,0.9],[880,1.08]].forEach(function(p){
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = p[0];
+      g.gain.setValueAtTime(0.0001, t0 + p[1]);
+      g.gain.exponentialRampToValueAtTime(0.25, t0 + p[1] + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + p[1] + 0.7);
+      o.connect(g); g.connect(ac.destination); o.start(t0 + p[1]); o.stop(t0 + p[1] + 0.75);
+    });
+  } catch(e){}
+  try { if (navigator.vibrate) navigator.vibrate([200,100,200]); } catch(e){}
+}
+function tmWake(onOff){
+  try {
+    if (onOff && navigator.wakeLock && !TM.wake) navigator.wakeLock.request('screen').then(function(w){ TM.wake = w; }).catch(function(){});
+    if (!onOff && TM.wake){ TM.wake.release(); TM.wake = null; }
+  } catch(e){}
+}
+/* 予定と実際のちがい（ズレ）を、ことばにする */
+function tmGap(sec, plan){
+  if (!plan) return '';
+  var d = sec - plan;
+  if (Math.abs(d) < 60) return '予定どおり';
+  return Math.round(Math.abs(d)/60) + '分 ' + (d > 0 ? '長くかかった' : '早くおわった');
+}
+/* タイマーに出す活動：いまの計画で、やる活動（名前か時間があるもの） */
+function tmRows(acts, store){
+  var rows = (acts||[]).filter(function(a){ return a.on !== false && (String(a.name||'').trim() || +a.min > 0); })
+    .map(function(a, i){ return {id:a.id, name:String(a.name||'').trim() || ('活動' + (i+1)), min:+a.min || 0}; });
+  if (!rows.length) rows = [{id:'_free', name:'時間をはかる', min:(store.tm && store.tm.fm) || 10, free:true}];
+  return rows;
+}
+function buildTimer(box, acts, store, redraw){
+  store.tm = store.tm || {rec:{}};
+  var tm = store.tm; tm.rec = tm.rec || {};
+  box.innerHTML = '';
+  box.appendChild(E('div','tt', '⏱ タイマー'));
+  var cur = tm.cur;
+  if (cur){
+    TM.store = store; TM.redraw = redraw;
+    var bg = E('div','big');
+    bg.appendChild(E('div','nm', cur.name));
+    var clk = E('div','clk'); clk.id = 'tm-clk'; bg.appendChild(clk);
+    var sb = E('div','sub'); sb.id = 'tm-sub'; bg.appendChild(sb);
+    box.appendChild(bg);
+    var pb = E('div','pbar'); pb.id = 'tm-bar'; pb.appendChild(E('i')); box.appendChild(pb);
+    var bw = E('div','btns'); bw.style.justifyContent = 'center'; bw.style.marginTop = '0';
+    var pr = E('button','btn ghost', cur.run ? '⏸ 一時停止' : '▶ つづける');
+    pr.onclick = function(){
+      if (cur.run){ cur.accum = tmElapsed(cur); cur.run = false; tmWake(false); }
+      else { cur.start = tmNow(); cur.run = true; tmWake(true); }
+      saveS(); redraw();
+    };
+    var fin = E('button','btn','■ おわる');
+    fin.onclick = function(){
+      var sec = Math.round(tmElapsed(cur)/1000);
+      tm.rec[cur.id] = {s:sec, p:cur.plan, n:cur.name};
+      tm.cur = null; tmWake(false); saveS(); redraw();
+    };
+    bw.appendChild(pr); bw.appendChild(fin); box.appendChild(bw);
+  } else {
+    if (TM.store === store) TM.store = null;
+    tmRows(acts, store).forEach(function(r){
+      var rec = tm.rec[r.id];
+      var row = E('div','row' + (rec ? ' done' : ''));
+      row.appendChild(E('span','an', r.name));
+      if (r.free){
+        var mb = E('button','pmb','−'), pb2 = E('button','pmb','＋');
+        mb.onclick = function(){ tm.fm = Math.max(1, (tm.fm||10) - (r.min > 5 ? 5 : 1)); saveS(); redraw(); };
+        pb2.onclick = function(){ tm.fm = Math.min(120, (tm.fm||10) + (r.min >= 5 ? 5 : 1)); saveS(); redraw(); };
+        row.appendChild(mb); row.appendChild(E('span','pm', r.min + '分')); row.appendChild(pb2);
+      } else {
+        row.appendChild(E('span','pm', r.min ? ('予定 ' + r.min + '分') : '時間なし'));
+      }
+      var go = E('button','btn sm', rec ? '↻ もう一度' : '▶ はじめる');
+      go.onclick = function(){
+        try { if (!TM.ac) TM.ac = new (window.AudioContext || window.webkitAudioContext)(); if (TM.ac.resume) TM.ac.resume(); } catch(e){}
+        if (!tm.t0) tm.t0 = tmNow();   /* 確認タイムは、はじめてタイマーを押したときから数える */
+        tm.cur = {id:r.id, name:r.name, plan:r.min*60, start:tmNow(), accum:0, run:true, rang:false};
+        tmWake(true); saveS(); redraw();
+      };
+      row.appendChild(go);
+      if (rec){
+        var rs = E('div','rs');
+        rs.innerHTML = (rec.p ? '予定 ' + fmtMS(rec.p) + ' → ' : '') + '実際 <b>' + fmtMS(rec.s) + '</b>' + (rec.p ? '（' + tmGap(rec.s, rec.p) + '）' : '');
+        row.appendChild(rs);
+      }
+      box.appendChild(row);
+    });
+  }
+  /* 確認タイムの知らせ（先生が決めた「○分後」） */
+  if (T.c > 0 && on('checklist')){
+    var ck = E('div','ck'); ck.id = 'tm-ck'; box.appendChild(ck);
+    if (tm.ck && !tm.ckok){
+      var cw = E('div','ckon');
+      var cm = E('div', null, '確認タイムです。手を止めて、うまくいっているか確かめましょう。');
+      cm.setAttribute('data-n', cm.textContent); cm.setAttribute('data-e', 'かくにんタイムだよ。手を とめて、うまく いって いるか たしかめよう。');
+      cw.appendChild(cm);
+      var cbw = E('div','btns');
+      var cb = E('button','btn sm','確認タイムへ ↓');
+      cb.onclick = function(){
+        tm.ckok = 1; saveS();
+        var target = box.parentNode && box.parentNode.querySelector('.checks');
+        redraw();
+        target = target && document.body.contains(target) ? target : document.getElementById('checklist');
+        if (target) target.scrollIntoView({behavior:'smooth', block:'center'});
+      };
+      cbw.appendChild(cb); cw.appendChild(cbw); box.appendChild(cw);
+    }
+  }
+  tmTick();
+  if (!TM.iv) TM.iv = setInterval(tmTick, 500);
+}
+function tmTick(){
+  var st = TM.store; if (!st || !st.tm) return;
+  var tm = st.tm, cur = tm.cur;
+  if (cur){
+    var el = tmElapsed(cur) / 1000, left = cur.plan - el;
+    var clk = document.getElementById('tm-clk'), sub = document.getElementById('tm-sub'), bar = document.getElementById('tm-bar');
+    if (clk){
+      if (cur.plan){
+        clk.textContent = left >= 0 ? fmtMS(left) : ('+' + fmtMS(-left));
+        clk.classList.toggle('over', left < 0);
+        sub.textContent = (left >= 0 ? 'のこり' : '予定の時間をすぎました') + '　（予定 ' + fmtMS(cur.plan) + '・いま ' + fmtMS(el) + '）' + (cur.run ? '' : '　一時停止中');
+        bar.classList.toggle('over', left < 0);
+        bar.firstChild.style.width = Math.min(100, 100 * el / cur.plan) + '%';
+      } else {
+        clk.textContent = fmtMS(el); clk.classList.remove('over');
+        sub.textContent = '時間をはかっています' + (cur.run ? '' : '　一時停止中');
+        bar.firstChild.style.width = '0';
+      }
+    }
+    if (cur.plan && left <= 0 && !cur.rang){ cur.rang = true; saveS(); tmChime(); }
+  }
+  if (T.c > 0 && on('checklist') && tm.t0){
+    var ce = (tmNow() - tm.t0) / 1000, cl = T.c * 60 - ce, ckEl = document.getElementById('tm-ck');
+    if (ckEl) ckEl.textContent = cl > 0 ? ('確認タイムまで あと ' + fmtMS(cl)) : '';
+    if (cl <= 0 && !tm.ck){ tm.ck = 1; saveS(); tmChime(); if (TM.redraw) TM.redraw(); }
+  }
+}
+/* 確認タイムまでの数え始め（t0）は、走っているタイマーがないときも数える */
+function tmWatch(store, redraw){ if (store.tm && store.tm.t0 && !store.tm.ck && !TM.store){ TM.store = store; TM.redraw = redraw; } }
+function tmSheet(store){
+  var rec = (store.tm && store.tm.rec) || {}, ks = Object.keys(rec);
+  return ks.map(function(k){ var r = rec[k];
+    return '・' + (r.n || '') + '：' + (r.p ? '予定 ' + fmtMS(r.p) + ' → ' : '') + '実際 ' + fmtMS(r.s) + (r.p ? '（' + tmGap(r.s, r.p) + '）' : ''); }).join('\n');
+}
+function usedOf(arr){ return arr.filter(function(a){ return a.on !== false && (+a.min > 0); }); }
+function drawBarInto(barEl, totalEl, arr, limit){
+  barEl.innerHTML = '';
+  var used = usedOf(arr), sum = 0;
+  used.forEach(function(a){ sum += +a.min; });
+  var base = Math.max(sum, limit);
+  used.forEach(function(a,i){
+    var el = E('i',null,String(a.min));
+    el.style.background = COLORS[i % COLORS.length];
+    el.style.width = (100 * (+a.min) / base) + '%';
+    barEl.appendChild(el);
+  });
+  totalEl.innerHTML = '合計 <b>'+sum+'</b> 分 ／ 授業 '+limit+' 分' +
+    (sum > limit ? ' <span class="over">— '+(sum-limit)+'分 多いです</span>' : '');
+  return sum;
+}
+
+/* ---------- 変更の抽出 ---------- */
+function diffPlan(plan0, acts){
+  if (!plan0) return [];
+  var out = [], m0 = {}, m1 = {};
+  plan0.forEach(function(a){ m0[a.id] = a; });
+  acts.forEach(function(a){ m1[a.id] = a; });
+  acts.forEach(function(a){ if (!m0[a.id] && a.name) out.push('「'+a.name+'」をふやした'); });
+  plan0.forEach(function(a){ if (!m1[a.id] && a.name) out.push('「'+a.name+'」をやめた'); });
+  acts.forEach(function(a){
+    var b = m0[a.id]; if (!b) return;
+    var nm = a.name || b.name;
+    if (a.name !== b.name && b.name && a.name) out.push('「'+b.name+'」を「'+a.name+'」に書きかえた');
+    if ((a.on !== false) !== (b.on !== false))
+      out.push('「'+nm+'」を' + ((a.on !== false) ? 'やることにした' : 'やめた'));
+    if (String(a.min||'') !== String(b.min||''))
+      out.push('「'+nm+'」 ' + (b.min||0) + '分 → ' + (a.min||0) + '分');
+    if ((a.how||'') !== (b.how||''))
+      out.push('「'+nm+'」のやり方を ' + (b.how||'きめていない') + ' → ' + (a.how||'きめていない'));
+    if ((a.place||'') !== (b.place||''))
+      out.push('「'+nm+'」の場所を ' + (b.place||'きめていない') + ' → ' + (a.place||'きめていない'));
+  });
+  var s0 = plan0.filter(function(a){ return m1[a.id]; }).map(function(a){ return a.id; }).join(',');
+  var s1 = acts.filter(function(a){ return m0[a.id]; }).map(function(a){ return a.id; }).join(',');
+  if (s0 && s0 !== s1) out.push('やる順番を変えた');
+  return out;
+}
+function renderDiff(listEl, plan0, acts){
+  var d = diffPlan(plan0, acts);
+  listEl.innerHTML = '';
+  if (!d.length){
+    var p = E('p','none','はじめに立てた計画のまま進みました。');
+    listEl.parentNode.insertBefore(p, listEl);
+    listEl.classList.add('hide');
+    return 0;
+  }
+  listEl.classList.remove('hide');
+  d.forEach(function(t){ listEl.appendChild(E('li',null,t)); });
+  return d.length;
+}
+function chipRow(box, list, sel, single){
+  box.innerHTML = '';
+  list.forEach(function(t,i){
+    var b = E('button','chip', t);
+    var isOn = single ? (sel.v === i) : (sel.indexOf(i) >= 0);
+    if (isOn) b.className = 'chip on';
+    b.onclick = function(){
+      if (single){ sel.v = (sel.v === i ? -1 : i); }
+      else { var k = sel.indexOf(i); if (k>=0) sel.splice(k,1); else sel.push(i); }
+      saveS(); chipRow(box, list, sel, single);
+    };
+    box.appendChild(b);
+  });
+}
+function scaleRow(box, get, set, lo, hi){
+  box.innerHTML = '';
+  box.appendChild(E('span','ends','1 = '+lo));
+  for (var i=1;i<=5;i++) (function(i){
+    var b = E('button','dot', String(i));
+    if (get() === i) b.className = 'dot on';
+    b.onclick = function(){ set(get()===i ? 0 : i); saveS(); scaleRow(box, get, set, lo, hi); };
+    box.appendChild(b);
+  })(i);
+  box.appendChild(E('span','ends','5 = '+hi));
+}
+
+/* ================================================================
+   1時間の学習（Lv.0〜3）
+   ================================================================ */
+function renderLesson(){
+  var L = LEVELS[T.lv], locked = !!S.plan0, useChange = on('change') && on('plan');
+
+  [['f-bdr','bdr'],['f-bunkai','bunkai'],['f-yoki','yoki'],['f-koryoku','koryoku'],
+   ['f-checklist','checklist'],['f-memo','memo'],['f-tassei','tassei'],['f-plan','plan']]
+  .forEach(function(p){ document.getElementById(p[0]).classList.toggle('hide', !on(p[1])); });
+
+  document.getElementById('s-goal').value = S.goal;
+  document.getElementById('s-be').value = S.be;
+  document.getElementById('s-do').value = S.do_;
+  document.getElementById('s-reg').value = S.reg;
+  document.getElementById('s-bunkai').value = S.bunkai;
+  document.getElementById('s-yoki').value = S.yoki;
+  document.getElementById('s-memo').value = S.memo;
+  document.getElementById('s-good').value = S.good;
+  document.getElementById('s-bad').value = S.bad;
+  document.getElementById('s-goodwhy').value = S.goodwhy || '';
+  document.getElementById('s-badwhy').value = S.badwhy || '';
+  document.getElementById('s-next').value = S.next;
+  document.getElementById('s-why').value = S.why;
+
+  chipRow(document.getElementById('goalchips'), GOAL_CHIPS, {get v(){return S.goalchip;}, set v(x){S.goalchip=x;}}, true);
+  chipRow(document.getElementById('goodchips'), GOOD_CHIPS, S.goodchips);
+  chipRow(document.getElementById('badchips'),  BAD_CHIPS,  S.badchips);
+  chipRow(document.getElementById('whychips'),  WHY_CHIPS,  S.whychips);
+  scaleRow(document.getElementById('scale-ko'), function(){return S.ko;}, function(v){S.ko=v;}, 'できそうにない','できそう');
+  scaleRow(document.getElementById('scale-ta'), function(){return S.ta;}, function(v){S.ta=v;}, 'できなかった','よくできた');
+
+  /* 計画 */
+  document.getElementById('planlabel').textContent =
+    locked ? 'はじめに立てた計画' :
+    L.act==='fixed'  ? '今日の計画（活動は先生が決めたもの。何分やるかを決めます）' :
+    L.act==='choice' ? '今日の計画（やる活動をえらび、やり方・場所・時間を決めます）' :
+                       '今日の計画（活動・場所・時間を自分で決めます）';
+  document.getElementById('planhint').textContent =
+    locked ? '' :
+    ((L.act==='free' ? '「＋ 活動をふやす」で、自分の計画を立てましょう。' :
+      L.act==='choice' ? '先生が出した候補から、今日やる活動を「えらぶ」で選びましょう。選んだ活動だけが計画になります。' : '') +
+     (useChange ? '立てた計画は、②「実行する」に出てきます。' : ''));
+  document.getElementById('addactwrap').classList.toggle('hide', L.act !== 'free' || locked);
+
+  renderActs(document.getElementById('s-acts'), locked ? S.plan0 : S.acts, L.act, !locked, function(){
+    saveS(); renderLesson();
+  });
+  drawBarInto(document.getElementById('s-bar'), document.getElementById('s-total'),
+              locked ? S.plan0 : S.acts, T.m);
+
+  document.getElementById('lockwrap').classList.add('hide');   /* v2.23：ボタンは使わない（次へで実行するに出る） */
+  var lm = document.getElementById('lockmsg');
+  lm.classList.toggle('hide', !locked);
+  lm.textContent = locked ? 'この計画は②「実行する」に出ています。直すときは②「実行する」で直します。' : '';
+
+  /* ② 見直し（実行調節）：うまくいっていない確認があるとき、または、もう直したところがあるとき */
+  var nDiff = (useChange && locked) ? diffPlan(S.plan0, S.acts).length : 0;
+  var showRe = useChange && locked && (needAdj('plan', S.checks, lessonVis) || nDiff > 0);
+  document.getElementById('f-replan').classList.toggle('hide', !showRe);
+  document.getElementById('replanhint').textContent =
+    L.act === 'free'   ? 'やめる活動は × で消し、新しい活動は「＋ 活動をふやす」で書きます。やること・やり方・場所・時間は、そのまま書きかえられます。' :
+    L.act === 'choice' ? 'やめる活動は「✓ やる」を押して外し、新しくやる活動は「えらぶ」を押します。やり方・場所・時間は、そのまま書きかえられます。' :
+                         '時間は、そのまま書きかえられます。';
+  if (showRe){
+    renderActs(document.getElementById('s-acts2'), S.acts, L.act, true, function(){ saveS(); renderLesson(); });
+    drawBarInto(document.getElementById('s-bar2'), document.getElementById('s-total2'), S.acts, T.m);
+    document.getElementById('addactwrap2').classList.toggle('hide', L.act !== 'free');
+  }
+
+  /* v2.30 タイマー */
+  buildTimer(document.getElementById('f-timer'), S.acts, S, renderLesson);
+  tmWatch(S, renderLesson);
+
+  /* 確認タイム */
+  var list = lessonCheckList();
+  var cl = document.getElementById('checklist'); cl.innerHTML = '';
+  list.forEach(function(t,i){
+    if (!lessonCheckVisible(i)) return;
+    var b = E('button','check' + (S.checks.indexOf(i)>=0 ? ' on' : ''));
+    b.appendChild(E('span',null, S.checks.indexOf(i)>=0 ? '☑' : '☐'));
+    b.appendChild(E('span',null,t));
+    b.onclick = function(){
+      var k = S.checks.indexOf(i); if (k>=0) S.checks.splice(k,1); else S.checks.push(i);
+      saveS(); renderLesson();
+    };
+    cl.appendChild(b);
+  });
+  X_LESSON.forEach(function(k){
+    var b = document.getElementById('x-' + k); b.innerHTML = '';
+    if (on(k) && needAdj(k, S.checks, lessonVis)) buildExtra(b, k, S);
+  });
+  /* v2.18 紙にあってアプリになかった欄 */
+  var xw = document.getElementById('x-wakaru'); xw.innerHTML = '';
+  if (on('wakaru')){
+    xw.appendChild(LBL('課題理解 ― わかっていること','わかって いる こと'));
+    xw.appendChild(TA(S.wk1, function(v){ S.wk1 = v; }));
+    xw.appendChild(LBL('課題理解 ― わからないこと','わからない こと'));
+    xw.appendChild(TA(S.wk2, function(v){ S.wk2 = v; }));
+  }
+  var xn = document.getElementById('x-nanini'); xn.innerHTML = '';
+  if (on('nanini')){
+    S.nanini = S.nanini || [];
+    xn.appendChild(LBL('自己評価 ― 何について振り返る？（えらぶ）','なにに ついて ふりかえる？'));
+    var nr = E('div','chips'); xn.appendChild(nr); chipRow(nr, NANINI, S.nanini);
+  }
+  var xt = document.getElementById('x-todo'); xt.innerHTML = '';
+  if (on('todo')){
+    xt.appendChild(LBL('適用 ― 次の授業ですること（ToDo）','つぎの じゅぎょうで する こと'));
+    xt.appendChild(TA(S.todo, function(v){ S.todo = v; }));
+  }
+  var fb = document.getElementById('x-focus'), fa = document.getElementById('x-focusadj');
+  fb.innerHTML = ''; fa.innerHTML = '';
+  if (T.lv === 1 && on('focus') && FOCUS[T.fc]){
+    var fl = E('div','tband'); fl.style.margin = '16px 0 0';
+    fl.appendChild(E('div','tag','せんせいから'));
+    var fq = E('div','q','今日とくに気をつけること：' + FOCUS[T.fc].n); fq.style.marginTop = '0';
+    fl.appendChild(fq);
+    var fn = E('p','lead','②「実行する」の確認タイムで確かめ、うまくいっていなければ調節します。');
+    fn.setAttribute('data-n', fn.textContent);
+    fn.setAttribute('data-e','とちゅうで たしかめて、うまく いって いなければ やりかたを かえます。');
+    fn.style.margin = '6px 0 0';
+    fl.appendChild(fn);
+    fb.appendChild(fl);
+    if (needAdj(FOCUS[T.fc].adj, S.checks, lessonVis)) buildExtra(fa, FOCUS[T.fc].adj, S);
+  }
+  var visAll = lessonCheckList().map(function(x,i){ return i; }).filter(lessonVis);
+  var allOk = visAll.length && visAll.every(function(i){ return S.checks.indexOf(i) >= 0; });
+  var okEl = document.getElementById('adjok');
+  okEl.classList.toggle('hide', !allOk);
+  var none2 = !on('checklist') && !on('memo') && !(useChange && locked) &&
+              !on('kankyo') && !on('kimochi') && !on('sokushin');
+  document.getElementById('nofield2').textContent = none2
+    ? (T.c > 0 ? '計画にそって進めましょう。'+T.c+'分たったら、いちど手を止めて確かめます。' : '計画にそって進めましょう。')
+    : '';
+
+  /* 変えたところ */
+  var fc = document.getElementById('f-change');
+  fc.classList.toggle('hide', !showRe);
+  if (showRe){
+    var old = fc.querySelector('.none'); if (old) old.remove();
+    var n = renderDiff(document.getElementById('difflist'), S.plan0, S.acts);
+    document.getElementById('whywrap').classList.toggle('hide', n === 0);
+  }
+  applyEasy();
+}
+/* 確認 → 調節（v2.23）：うまくいっている（チェックが入った）確認に対応する調節は出さない
+   確認の項目が出ていない（先生がオフ・確認タイムなし）ときは、調節はいつも出す */
+var ADJ_CHECKS = {plan:[0,1,2,3], ch_method:[2], ch_time:[3], kankyo:[4], kimochi:[5], sokushin:[5]};
+function needAdj(key, checks, vis){
+  var idx = ADJ_CHECKS[key]; if (!idx) return true;
+  var shown = idx.filter(function(i){ return vis(i); });
+  if (!shown.length) return true;
+  return shown.some(function(i){ return checks.indexOf(i) < 0; });
+}
+function lessonVis(i){ return on('checklist') && T.c > 0 && T.lv >= 1 && lessonCheckVisible(i); }
+function unitVis(i){ return on('checklist') && T.c > 0 && checkVisible(true, i); }
+function addSAct(){ S.acts.push({id:nid(), on:true, name:'', place:'', min:''}); saveS(); renderLesson(); }
+function lockPlan(){ S.plan0 = copyActs(S.acts); saveS(); renderLesson(); }
+
+/* ================================================================
+   単元の学習（Lv.4・Lv.5）
+   ================================================================ */
+function renderUnit(){
+  var u1 = document.getElementById('u1'), u2 = document.getElementById('u2'), u3 = document.getElementById('u3');
+  u1.innerHTML = ''; u2.innerHTML = ''; u3.innerHTML = '';
+  var lv5 = (T.lv === 5);
+
+  document.getElementById('u1title').textContent = lv5 ? '① 見通す ― 自ら立てる単元の計画' : '① 見通す ― 単元の計画';
+  document.getElementById('u1lead').textContent = lv5
+    ? '自分で課題を見いだし、なぜそれに取り組むのかをはっきりさせてから計画を立てます。'
+    : '単元全体の見通しをもってから、1時間ごとの計画に入ります。';
+
+  if (lv5){
+    u1.appendChild(LBL('自ら見いだした単元の課題','じぶんで みつけた かだい'));
+    u1.appendChild(TA(S.utask, function(v){S.utask=v;}, '例：地域の水はどこから来て、どこへ行くのか'));
+    u1.appendChild(LBL('目標志向 ― なぜこの課題に取り組むのか','どうして この かだいに とりくむのか'));
+    u1.appendChild(TA(S.upurpose, function(v){S.upurpose=v;}));
+  }
+  if (on('bunkai')){
+    u1.appendChild(LBL('課題理解 ― 課題を要素ごとに分けてみると？','かだいを わけて みると？'));
+    u1.appendChild(TA(S.ubunkai, function(v){S.ubunkai=v;}, '① … ② … ③ …'));
+  }
+  if (on('kyomi')) buildExtra(u1, 'kyomi', S);
+  u1.appendChild(LBL('単元の目標（何ができるように／そのために）','たんげんの めあて'));
+  u1.appendChild(TA(S.ugoal, function(v){S.ugoal=v;}));
+  if (on('bdr')){
+    u1.appendChild(LBL('Be ゴール（何ができる・わかるようになりたいか）','Be ゴール'));
+    u1.appendChild(TX(S.be, function(v){S.be=v;}));
+    u1.appendChild(LBL('Do ゴール（どのように学ぶか）','Do ゴール'));
+    u1.appendChild(TX(S.do_, function(v){S.do_=v;}));
+    u1.appendChild(LBL('Regulate ゴール（どのように学びを調整するか）','Regulate ゴール'));
+    u1.appendChild(TX(S.reg, function(v){S.reg=v;}));
+  }
+  if (on('shiko')) buildExtra(u1, 'shiko', S);
+  if (on('yoki')){
+    u1.appendChild(LBL('結果予期 ― 学んだあと、どうなっていたいか','まなんだ あと どう なって いたいか'));
+    u1.appendChild(TA(S.yoki, function(v){S.yoki=v;}));
+  }
+  /* v2.27：自己効力感は各時間の計画のすぐ下へ（計画をもとに、できそうかを考えるため） */
+  if (on('group')){
+    var g = E('div','grp'); g.appendChild(E('div','gt','仲間との調整'));
+    var l1 = LBL('グループ（班の番号や名前。人の名前は書かない）','はんの ばんごう'); l1.style.marginTop='0'; g.appendChild(l1);
+    g.appendChild(TX(S.members, function(v){S.members=v;}));
+    g.appendChild(LBL('グループの目標','グループの めあて'));
+    g.appendChild(TA(S.ggoal, function(v){S.ggoal=v;}));
+    g.appendChild(LBL('自分の目標（集団への貢献）','じぶんの めあて（みんなの ために できる こと）'));
+    g.appendChild(TA(S.gmy, function(v){S.gmy=v;}));
+    g.appendChild(LBL('役割分担（だれが何をするか）','だれが なにを するか'));
+    g.appendChild(TA(S.roles, function(v){S.roles=v;}));
+    g.appendChild(LBL('話し合いの方法・ルール','はなしあいの しかた・きまり'));
+    g.appendChild(TA(S.grule, function(v){S.grule=v;}));
+    u1.appendChild(g);
+  }
+
+  /* ② 1時間ごと */
+  S.hours.forEach(function(H, hi){ u2.appendChild(buildHour(H, hi)); });
+
+  /* ③ 単元のまとめ */
+  if (on('kaiketsu')){
+    u3.appendChild(LBL('自己評価 ― 課題の解決度','かだいは かいけつ できましたか'));
+    var sk = E('div','scale'); u3.appendChild(sk);
+    scaleRow(sk, function(){return S.ukai||0;}, function(v){S.ukai=v;}, 'できなかった','よくできた');
+  }
+  if (on('tassei')){
+    u3.appendChild(LBL('自己評価 ― 目標の達成度','めあては できましたか'));
+    var st2 = E('div','scale'); u3.appendChild(st2);
+    scaleRow(st2, function(){return S.uta||0;}, function(v){S.uta=v;}, 'できなかった','よくできた');
+  }
+  u3.appendChild(LBL('自己評価 ― 成果・うまくいったこと','うまく いった こと'));
+  u3.appendChild(TA(S.ugood, function(v){S.ugood=v;}));
+  u3.appendChild(LBL('原因帰属 ― その理由','どうして うまく いったか'));
+  u3.appendChild(TA(S.ugoodwhy, function(v){S.ugoodwhy=v;}));
+  u3.appendChild(LBL('自己評価 ― 課題・うまくいかなかったこと','うまく いかなかった こと'));
+  u3.appendChild(TA(S.ubad, function(v){S.ubad=v;}));
+  u3.appendChild(LBL('原因帰属 ― その理由','どうして うまく いかなかったか'));
+  u3.appendChild(TA(S.ubadwhy, function(v){S.ubadwhy=v;}));
+  u3.appendChild(LBL('適用 ― 次に活かすこと（学び方をどう変えるか）','つぎに いかす こと'));
+  u3.appendChild(TA(S.unext, function(v){S.unext=v;}));
+  if (on('group')){
+    var g2 = E('div','grp'); g2.appendChild(E('div','gt','仲間との調整のふり返り'));
+    var l2 = LBL('社会的に共有された調整 ― みんなで学び方をどう調整したか','みんなで どう すすめたか'); l2.style.marginTop='0'; g2.appendChild(l2);
+    g2.appendChild(TA(S.ushared, function(v){S.ushared=v;}));
+    u3.appendChild(g2);
+  }
+  applyEasy();
+}
+function buildHour(H, hi){
+  var card = E('div','hr' + (H.open ? '' : ' close'));
+  var hd = E('button','hd');
+  hd.appendChild(E('span','n', String(hi+1)));
+  var sum = usedOf(H.acts).reduce(function(a,b){ return a + (+b.min); }, 0);
+  hd.appendChild(E('span','ttl', hourTask(hi) || H.task || ('第'+(hi+1)+'時')));
+  hd.appendChild(E('span','mk', (sum ? sum+'分 ' : '') + (H.open ? '▲' : '▼')));
+  hd.onclick = function(){ H.open = !H.open; saveS(); renderUnit(); };
+  card.appendChild(hd);
+
+  var bd = E('div','bd');
+  /* v2.32 第2時以降：前の時間の振り返りを、課題の上に出す（これを見て本時の目標を立てる。ここでは書きかえない） */
+  if (hi > 0){
+    var P = S.hours[hi-1] || {};
+    var pv = E('div','prev');
+    var pt = E('div','t'); var ptn = '前の時間（第' + hi + '時）の振り返り';
+    pt.textContent = ptn; pt.setAttribute('data-n', ptn); pt.setAttribute('data-e', 'まえの じかん（' + hi + 'じかんめ）の ふりかえり'); pv.appendChild(pt);
+    var rows = [['次に活かすこと','つぎに いかす こと', P.next, true],
+                ['うまくいったこと','うまく いった こと', P.good], ['その理由','その りゆう', P.goodwhy],
+                ['うまくいかなかったこと','うまく いかなかった こと', P.bad], ['その理由','その りゆう', P.badwhy]]
+               .filter(function(r){ return r[2] && String(r[2]).trim(); });
+    if (rows.length){
+      var pl = E('p','lead'); var pln = 'これを読んでから、下の「本時の目標」を立てましょう。';
+      pl.textContent = pln; pl.setAttribute('data-n', pln); pl.setAttribute('data-e', 'これを よんでから、したの「この 時間の めあて」を きめよう。'); pv.appendChild(pl);
+      var dl = E('dl');
+      rows.forEach(function(r){
+        var dt = E('dt', null, r[0]); dt.setAttribute('data-n', r[0]); dt.setAttribute('data-e', r[1]);
+        dl.appendChild(dt); dl.appendChild(E('dd', r[3] ? 'key' : null, String(r[2]).trim()));
+      });
+      pv.appendChild(dl);
+    } else {
+      var pn = E('p','none'); var pnn = '第' + hi + '時の振り返りを書くと、ここに出ます。';
+      pn.textContent = pnn; pn.setAttribute('data-n', pnn); pn.setAttribute('data-e', hi + 'じかんめの ふりかえりを かくと、ここに でます。'); pv.appendChild(pn);
+    }
+    bd.appendChild(pv);
+  }
+  var tq = hourTask(hi);
+  if (tq){
+    var band = E('div','tband'); band.style.margin = '0 0 16px';
+    band.appendChild(E('div','tag','せんせいから'));
+    var qq = E('div','q'); qq.style.marginTop = '0';
+    var qk = E('span','qk','本時の課題'); qk.setAttribute('data-n','本時の課題'); qk.setAttribute('data-e','この じかんの かだい');
+    qq.appendChild(qk); qq.appendChild(document.createTextNode(tq));
+    band.appendChild(qq);
+    bd.appendChild(band);
+  } else {
+    bd.appendChild((T.lv === 5 && on('group')) ? LBL('見いだした課題','みつけた かだい') : LBL('本時の課題','この 時間の かだい'));
+    bd.appendChild(TA(H.task, function(v){ H.task=v; }));
+  }
+  bd.appendChild(LBL('本時の目標','この 時間の めあて'));
+  bd.appendChild(TA(H.goal, function(v){ H.goal=v; }));
+
+  var locked = !!H.plan0, useChange = on('change');
+  bd.appendChild(LBL(locked ? 'はじめに立てた計画' : '本時の計画（活動・場所・時間）', 'この 時間の けいかく'));
+  var box = E('div','acts'); bd.appendChild(box);
+  renderActs(box, locked ? H.plan0 : H.acts, 'free', !locked, function(){ saveS(); renderUnit(); });
+  if (!locked){
+    var bw = E('div','btns noprint');
+    var ab = E('button','btn ghost sm','＋ 活動をふやす');
+    ab.onclick = function(){ H.acts.push({id:nid(), on:true, name:'', place:'', min:''}); saveS(); renderUnit(); };
+    bw.appendChild(ab); bd.appendChild(bw);
+  }
+  var bar = E('div','bar'), tot = E('div','total');
+  bd.appendChild(bar); bd.appendChild(tot);
+  drawBarInto(bar, tot, locked ? H.plan0 : H.acts, T.m);
+  if (on('koryoku')){
+    bd.appendChild(LBL('自己効力感 ― この計画で、うまく進められそうですか','この けいかくで うまく できそうですか'));
+    var hk = E('div','scale'); bd.appendChild(hk);
+    scaleRow(hk, function(){ return H.ko || 0; }, function(v){ H.ko = v; }, 'できそうにない','できそう');
+  }
+
+  if (useChange && !locked){
+    var lw = E('div','btns noprint');
+    var lb = E('button','btn','この計画で始める');
+    lb.onclick = function(){ H.plan0 = copyActs(H.acts); saveS(); renderUnit(); };
+    lw.appendChild(lb); bd.appendChild(lw);
+  }
+
+  /* v2.30 タイマー（この時間の計画で） */
+  var tbx = E('div','tmr noprint'); bd.appendChild(tbx);
+  buildTimer(tbx, H.acts, H, renderUnit);
+  tmWatch(H, renderUnit);
+
+  if (on('checklist')){
+    bd.appendChild(LBL('確認タイム ― うまくいっている項目にチェック（☑）を入れましょう。チェックが入らない項目は、調節が必要なサインです','かくにんタイム ― うまく いって いる ところに チェックを いれよう'));
+    var cl = E('div','checks'); bd.appendChild(cl);
+    CHECKS_B.forEach(function(t,i){
+      if (!checkVisible(true, i)) return;
+      var b = E('button','check' + (H.checks.indexOf(i)>=0 ? ' on' : ''));
+      b.appendChild(E('span',null, H.checks.indexOf(i)>=0 ? '☑' : '☐'));
+      b.appendChild(E('span',null,t));
+      b.onclick = function(){ var k=H.checks.indexOf(i); if(k>=0)H.checks.splice(k,1); else H.checks.push(i);
+        saveS(); renderUnit(); };
+      cl.appendChild(b);
+    });
+  }
+
+  if (useChange && locked && (needAdj('plan', H.checks, unitVis) || diffPlan(H.plan0, H.acts).length)){
+    bd.appendChild(LBL('実行調節 ― 計画を修正する場合は、下の計画を直しましょう','けいかくを なおす ときは、したで なおそう'));
+    var box2 = E('div','acts'); bd.appendChild(box2);
+    renderActs(box2, H.acts, 'free', true, function(){ saveS(); renderUnit(); });
+    var bw2 = E('div','btns noprint');
+    var ab2 = E('button','btn ghost sm','＋ 活動をふやす');
+    ab2.onclick = function(){ H.acts.push({id:nid(), on:true, name:'', place:'', min:''}); saveS(); renderUnit(); };
+    bw2.appendChild(ab2); bd.appendChild(bw2);
+    var bar2 = E('div','bar'), tot2 = E('div','total');
+    bd.appendChild(bar2); bd.appendChild(tot2);
+    drawBarInto(bar2, tot2, H.acts, T.m);
+
+    var df = E('div','diff');
+    df.appendChild(E('div','t','あなたが変えたところ'));
+    var ul = E('ul'); df.appendChild(ul);
+    var d = diffPlan(H.plan0, H.acts);
+    if (!d.length){ ul.classList.add('hide'); df.appendChild(E('p','none','はじめに立てた計画のまま進みました。')); }
+    else {
+      d.forEach(function(t){ ul.appendChild(E('li',null,t)); });
+      df.appendChild(LBL('なぜ変えましたか？（ひとつだけ）','どうして かえましたか？'));
+      var wc = E('div','chips'); df.appendChild(wc);
+      chipRow(wc, WHY_CHIPS, H.whychips);
+      df.appendChild(TX(H.why, function(v){ H.why=v; }, 'ことばで書いてもかまいません'));
+    }
+    bd.appendChild(df);
+  }
+
+  ['kankyo','kimochi','sokushin'].forEach(function(k){ if (on(k) && needAdj(k, H.checks, unitVis)) buildExtra(bd, k, H); });
+
+  if (on('memo')){
+    bd.appendChild(LBL('実行確認 ― 実行中のメモ','きづいた こと'));
+    bd.appendChild(TA(H.memo, function(v){ H.memo=v; }));
+  }
+
+  bd.appendChild(LBL('本時の振り返り：自己評価 ― 成果・うまくいったこと','うまく いった こと'));
+  bd.appendChild(TA(H.good, function(v){ H.good=v; }));
+  bd.appendChild(LBL('原因帰属 ― その理由','どうして うまく いったか'));
+  bd.appendChild(TA(H.goodwhy, function(v){ H.goodwhy=v; }));
+  bd.appendChild(LBL('自己評価 ― 課題・うまくいかなかったこと','うまく いかなかった こと'));
+  bd.appendChild(TA(H.bad, function(v){ H.bad=v; }));
+  bd.appendChild(LBL('原因帰属 ― その理由','どうして うまく いかなかったか'));
+  bd.appendChild(TA(H.badwhy, function(v){ H.badwhy=v; }));
+  if (on('manzoku')) buildExtra(bd, 'manzoku', H);
+  bd.appendChild(LBL('適用 ― 次の時間に活かすこと','つぎに いかす こと'));
+  bd.appendChild(TA(H.next, function(v){ H.next=v; }));
+  if (T.lv === 5 && on('group')){
+    bd.appendChild(LBL('振り返り（仲間） ― 仲間の学び方・調整を見て気づいたこと','なかまを みて きづいた こと'));
+    bd.appendChild(TA(H.gfb, function(v){ H.gfb=v; }));
+  }
+
+  card.appendChild(bd);
+  return card;
+}
+
+/* ---------- 共通の描画 ---------- */
+function renderStudent(){
+  document.getElementById('s-subject').textContent = T.k || '—';
+  document.getElementById('s-unit').textContent    = T.t || '—';
+  document.getElementById('s-task').textContent    = T.q || (T.lv===5 ? '課題は自分で見いだします' : '—');
+  var tk = document.getElementById('s-taskk');
+  tk.setAttribute('data-n', isUnit() ? '単元の課題' : '課題'); tk.setAttribute('data-e', isUnit() ? 'たんげんの かだい' : 'かだい');
+  var hasCheck = T.c > 0;
+  document.getElementById('s-check').textContent = hasCheck ? (T.c+'分後') : 'なし';
+  document.getElementById('s-checklabel').style.display = hasCheck ? '' : 'none';
+  document.getElementById('s-check').style.display = hasCheck ? '' : 'none';
+  document.getElementById('s-no').value = S.no || '';
+  document.getElementById('s-date').value  = S.date;
+
+  document.getElementById('mode-lesson').classList.toggle('hide', isUnit());
+  document.getElementById('mode-unit').classList.toggle('hide', !isUnit());
+  if (isUnit()) renderUnit(); else renderLesson();
+  renderGiveHow();
+  applyPhase();
+  applyEasy();
+}
+/* ---------- 一画面に一フェーズ（Lv.0〜3）。Lv.4・5 は単元全体を1画面（CEO決定 11/3） ---------- */
+function goPhase(i){
+  if (S){
+    readStudentInputs(); S.ph = i;
+    /* 見通すで立てた計画を、実行するに進んだときに「はじめに立てた計画」として残し、実行するに出す */
+    if (i >= 1 && !isUnit() && on('change') && on('plan') && !S.plan0 &&
+        S.acts.some(function(a){ return String(a.name||'').trim() || +a.min > 0 || a.on; }))
+      S.plan0 = copyActs(S.acts);
+    saveS();
+    if (!isUnit()) renderLesson();
+  }
+  applyPhase();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+var GIVE_HOW = [
+  ['「コピーする」を押して、先生のスプレッドシートの、いちばん下の空いている行の、いちばん左（A列）に貼りつけましょう。',
+   '「コピーする」を おして、せんせいの ひょうの いちばん したの あいている ぎょうの、いちばん ひだりに はりつけよう。'],
+  ['「コピーする」を押して、先生に言われたところ（Classroom など）に貼りつけて送りましょう。',
+   '「コピーする」を おして、せんせいに いわれた ところに はりつけて おくろう。'],
+  ['「ファイルに保存する」を押して、保存したファイルを、先生に言われたところに出しましょう。',
+   '「ファイルに ほぞんする」を おして、せんせいに いわれた ところに だそう。']
+];
+function renderGiveHow(){
+  var g = T.gv == null ? 1 : T.gv, p = document.getElementById('givehow');
+  p.setAttribute('data-n', GIVE_HOW[g][0]); p.setAttribute('data-e', GIVE_HOW[g][1]);
+  p.textContent = easy ? GIVE_HOW[g][1] : GIVE_HOW[g][0];
+  document.getElementById('givecopy').classList.toggle('hide', g === 2);
+  document.getElementById('givefile').classList.toggle('hide', g !== 2);
+}
+function applyPhase(){
+  var unit = isUnit(), ph = (S && S.ph != null) ? S.ph : 0;
+  document.getElementById('steps').classList.toggle('hide', unit);
+  document.querySelectorAll('#mode-lesson > .phase').forEach(function(p, i){ p.classList.toggle('phhide', i !== ph); });
+  document.querySelectorAll('#steps .st').forEach(function(b, i){
+    b.classList.toggle('on', i === ph); b.classList.toggle('done', i < ph);
+  });
+  document.getElementById('idrow').classList.toggle('hide', !unit && ph !== 0);
+  document.getElementById('endbtns').classList.toggle('hide', !unit && ph !== 2);
+  if (!unit && ph !== 2) document.getElementById('codebox').classList.add('hide');
+}
+
+/* ---------- やさしいことば ---------- */
+function toggleEasy(){
+  easy = !easy;
+  document.getElementById('easybtn').classList.toggle('on', easy);
+  if (S && !document.getElementById('screen-student').classList.contains('hide')){ S.ez = easy ? 1 : 0; saveS(); }
+  applyEasy();
+}
+function applyEasy(){
+  document.querySelectorAll('[data-n]').forEach(function(el){
+    el.textContent = easy ? (el.getAttribute('data-e') || el.getAttribute('data-n')) : el.getAttribute('data-n');
+  });
+}
+
+/* ---------- 先生にわたす（受け渡し仕様 v1 ＝ 03_見取りボード/計画表からの受け渡し仕様_v1_20261102.md） ---------- */
+var GIVE_COLS = ['番号','日付','教科','段階','課題','目標','うまくいったこと','うまくいった理由',
+                 'うまくいかなかったこと','うまくいかなかった理由','次に活かすこと','仲間との調整','方略番号'];
+function md(s){ var m = String(s||'').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); return m ? (+m[2]) + '/' + (+m[3]) : String(s||''); }
+function joinGoal(parts){ return parts.map(function(x){ return String(x||'').trim(); }).filter(Boolean).join('。').replace(/。。/g,'。'); }
+function giveRecords(){
+  readStudentInputs();
+  var base = {'番号': (S.no||'').trim(), '日付': md(S.date), '教科': T.k || '', '段階': T.lv, '方略番号': (T.sn || []).slice()};
+  function rec(o){ var r = {}; GIVE_COLS.forEach(function(c){ r[c] = (o[c] != null ? o[c] : (base[c] != null ? base[c] : '')); }); return r; }
+  if (!isUnit()){
+    var goal = (S.goal||'') + (S.goalchip >= 0 ? GOAL_CHIPS[S.goalchip].replace('〜','') : '');
+    return [rec({'課題': T.q,
+      '目標': joinGoal([goal].concat(on('bdr') ? [S.be, S.do_, S.reg] : [])),
+      'うまくいったこと': S.good, 'うまくいった理由': S.goodwhy, 'うまくいかなかったこと': S.bad,
+      'うまくいかなかった理由': S.badwhy, '次に活かすこと': S.next, '仲間との調整': ''})];
+  }
+  /* 単元（Lv.4・5）：1人×1時間で1行ずつ。書いた時間だけ */
+  var out = [];
+  S.hours.forEach(function(H, i){
+    var any = [H.goal, H.good, H.goodwhy, H.bad, H.badwhy, H.next].some(function(x){ return String(x||'').trim(); });
+    if (!any) return;
+    out.push(rec({'課題': hourTask(i) || H.task || (T.lv === 5 ? S.utask : T.q), '目標': joinGoal([H.goal]),
+      'うまくいったこと': H.good, 'うまくいった理由': H.goodwhy, 'うまくいかなかったこと': H.bad,
+      'うまくいかなかった理由': H.badwhy, '次に活かすこと': H.next, '仲間との調整': ''}));
+  });
+  if (out.length && on('group')) out[out.length-1]['仲間との調整'] = S.ushared || '';
+  return out;
+}
+function cell(v){ return (Array.isArray(v) ? v.join(',') : String(v == null ? '' : v)).replace(/[\t\r\n]+/g, ' ').trim(); }
+function giveTSV(recs){ return [GIVE_COLS.join('\t')].concat(recs.map(function(r){ return GIVE_COLS.map(function(c){ return cell(r[c]); }).join('\t'); })).join('\n'); }
+function giveMsg(cls, html){ var b = document.getElementById('givemsg'); b.innerHTML = ''; var d = E('div', cls); d.innerHTML = html; b.appendChild(d); return d; }
+function giveCheck(){
+  var recs = giveRecords();
+  if (!(S.no||'').trim()){
+    var d = giveMsg('ng', easy ? 'ばんごうが はいって いません。' : '番号が入っていません。');
+    var bt = E('button','btn ghost sm', easy ? '① みとおすで ばんごうを いれる' : '① 見通すで番号を入れる');
+    bt.style.marginLeft = '10px';
+    bt.onclick = function(){ goPhase(0); setTimeout(function(){ var n = document.getElementById('s-no'); n.focus(); }, 300); };
+    d.appendChild(bt);
+    return null;
+  }
+  if (!recs.length){ giveMsg('ng', easy ? 'まだ ふりかえりが かかれて いません。' : 'まだ振り返りが書かれていません。'); return null; }
+  return recs;
+}
+function giveCopy(){
+  var recs = giveCheck(); if (!recs) return;
+  var text = giveTSV(recs);
+  if ((T.gv == null ? 1 : T.gv) === 0) text = text.split('\n').slice(1).join('\n');   /* 表に貼るときは自分の行だけ */
+  var done = function(){
+    var g = (T.gv == null ? 1 : T.gv);
+    giveMsg('ok', g === 0
+      ? (easy ? 'コピーしました。せんせいの ひょうの いちばん したの あいている ぎょうの、いちばん ひだりに はりつけよう。'
+              : 'コピーしました。先生の表の、いちばん下の空いている行の、いちばん左（A列）に貼りつけましょう。')
+      : (easy ? 'コピーしました。せんせいに いわれた ところに はりつけて おくろう。'
+              : 'コピーしました。先生に言われたところ（Classroom など）に貼りつけて送りましょう。'));
+  };
+  var fallback = function(){
+    var d = giveMsg('ok', easy ? 'したの もじを ぜんぶ えらんで コピーしましょう。' : '下の文字をぜんぶ選んでコピーしましょう。');
+    var ta = E('textarea'); ta.readOnly = true; ta.value = text; d.appendChild(ta); ta.focus(); ta.select();
+    try { if (document.execCommand('copy')) done(); } catch(e){}
+  };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback(); }
+  catch(e){ fallback(); }
+}
+function giveFile(){
+  var recs = giveCheck(); if (!recs) return;
+  var json = JSON.stringify({'形式':'regulate-form-record-v1', '記録': recs}, null, 2);
+  var dm = String(S.date||'').match(/^\d{4}-(\d{1,2})-(\d{1,2})/);
+  var mmdd = dm ? ('0'+dm[1]).slice(-2) + ('0'+dm[2]).slice(-2) : '';
+  var name = 'regulate_' + (cell(S.no).replace(/[^0-9A-Za-z_-]/g,'') || 'no') + (mmdd ? '_' + mmdd : '') + '.json';   /* 英数字だけ（どの端末でも名前が崩れない） */
+  try {
+    var a = document.createElement('a');
+    a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(json);   /* ファイルを直接開いたときも名前がつくように */
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    giveMsg('ok', (easy ? 'ファイルを ほぞんしました：' : 'ファイルを保存しました：') + name +
+      (easy ? '<br>せんせいに いわれた ところに だしましょう。' : '<br>先生に言われたところに出しましょう。'));
+  } catch(e){ giveMsg('ng', '保存できませんでした。「コピーしてわたす」を使ってください。'); }
+}
+
+/* ---------- 提出コード（v2.15で画面からは外した。関数のみ残す） ---------- */
+function submitCode(){
+  readStudentInputs();
+  document.getElementById('codebox').classList.remove('hide');
+  document.getElementById('s-code').value = b64e(JSON.stringify({t:packT(), s:S}));
+}
+
+/* ---------- 画面C｜1枚シート ---------- */
+function dlInto(id, items){
+  var box = document.getElementById(id); box.innerHTML = '';
+  items.forEach(function(p){
+    if (p[1] === null || p[1] === undefined) return;
+    box.appendChild(E('dt',null,p[0]));
+    var dd = E('dd');
+    if (p[1] === '') { dd.className = 'empty'; dd.textContent = '（書かれていません）'; }
+    else dd.textContent = p[1];
+    box.appendChild(dd);
+  });
+}
+function planText(arr){
+  var used = usedOf(arr);
+  return used.length ? used.map(function(a){
+    return '・' + (a.name||'（名前なし）') + (a.how ? '〔' + a.how + '〕' : '') + (a.place ? '（'+a.place+'）' : '') + ' ' + a.min + '分';
+  }).join('\n') : '';
+}
+function whyText(chips, txt){
+  var c = chips.map(function(i){ return WHY_CHIPS[i]; }).join('・');
+  return [c, txt].filter(Boolean).join('／');
+}
+function showSheet(){
+  readStudentInputs();
+  document.getElementById('sh-lv').textContent      = '';   /* 段階名は子どもに見せない */
+  document.getElementById('sh-subject').textContent = T.k;
+  document.getElementById('sh-unit').textContent    = T.t;
+  document.getElementById('sh-name').textContent    = S.no ? ('番号 ' + S.no) : '';
+  document.getElementById('sh-class').textContent   = '';
+  document.getElementById('sh-date').textContent    = S.date;
+
+  if (isUnit()) sheetUnit(); else sheetLesson();
+  show('screen-sheet');
+}
+function sheetLesson(){
+  document.getElementById('sh-h1').textContent = '① 見通す';
+  document.getElementById('sh-h2').textContent = '② 実行する';
+  document.getElementById('sh-h3').textContent = '③ 振り返る';
+
+  var goal = (S.goal||'') + (S.goalchip>=0 ? GOAL_CHIPS[S.goalchip].replace('〜','') : '');
+  var c1 = [['今日の課題（先生）', T.q]];
+  if (on('bunkai')) c1.push(['課題を分けてみると', S.bunkai]);
+  if (on('wakaru')) c1.push(['わかっていること／わからないこと', [S.wk1, S.wk2].filter(Boolean).join('\n／\n')]);
+  if (on('kyomi')) c1.push(['課題への興味', xText(S,'kyomi')]);
+  c1.push(['自分の目標', goal.trim()]);
+  if (on('bdr')) c1.push(['Be／Do／Regulate', [S.be,S.do_,S.reg].filter(Boolean).join('\n')]);
+  if (on('shiko')) c1.push(['何のために学ぶか', xText(S,'shiko')]);
+  if (on('yoki')) c1.push(['結果予期', S.yoki]);
+  if (on('plan')){
+    var base = S.plan0 || S.acts;
+    c1.push([S.plan0 ? 'はじめに立てた計画' : '今日の計画', planText(base)]);
+    var sum = usedOf(base).reduce(function(a,b){ return a+(+b.min); },0);
+    c1.push(['計画した時間', usedOf(base).length ? (sum+'分 ／ 授業 '+T.m+'分') : '']);
+  }
+  if (T.lv === 1 && on('focus')) c1.push(['今日とくに気をつけること', FOCUS[T.fc] ? FOCUS[T.fc].n : '']);
+  if (on('koryoku')) c1.push(['自己効力感', S.ko ? S.ko+' ／ 5' : '']);
+  dlInto('sh-c1', c1);
+
+  var c2 = [];
+  if (S.plan0){
+    c2.push(['実際にやった計画', planText(S.acts)]);
+    var d = diffPlan(S.plan0, S.acts);
+    c2.push(['変えたところ', d.length ? d.map(function(t){ return '・'+t; }).join('\n') : 'はじめの計画のまま']);
+    if (d.length) c2.push(['変えた理由', whyText(S.whychips, S.why)]);
+  }
+  if (on('checklist')){
+    var list = lessonCheckList();
+    c2.push(['確認タイム', list.map(function(t,i){ return lessonCheckVisible(i) ? (S.checks.indexOf(i)>=0?'☑ ':'☐ ')+t : null; }).filter(Boolean).join('\n')]);
+  }
+  if (T.lv === 1 && on('focus') && FOCUS[T.fc]){
+    var fk = FOCUS[T.fc].adj;
+    c2.push([EXTRA[fk].n.split(' ―')[0], xText(S, fk)]);
+  }
+  if (tmSheet(S)) c2.push(['タイマー（予定 → 実際）', tmSheet(S)]);
+  if (on('memo')) c2.push(['実行中のメモ', S.memo]);
+  if (on('kankyo'))   c2.push(['環境の調節', xText(S,'kankyo')]);
+  if (on('kimochi'))  c2.push(['気持ちの調節', xText(S,'kimochi')]);
+  if (on('sokushin')) c2.push(['やる気を高める工夫', xText(S,'sokushin')]);
+  if (!c2.length) c2.push(['実行', T.c>0 ? T.c+'分後に確認タイム' : '—']);
+  dlInto('sh-c2', c2);
+
+  var c3 = [];
+  if (on('tassei')) c3.push(['目標の達成度', S.ta ? S.ta+' ／ 5' : '']);
+  if (on('nanini')) c3.push(['何について振り返る？', (S.nanini||[]).map(function(i){ return NANINI[i]; }).join('・')]);
+  c3.push(['成果・うまくいったこと', S.good]);
+  c3.push(['その理由', S.goodwhy || '']);
+  c3.push(['課題・うまくいかなかったこと', S.bad]);
+  c3.push(['その理由', S.badwhy || '']);
+  if (on('manzoku')) c3.push(['満足したこと・しなかったこと', xText(S,'manzoku')]);
+  c3.push(['次に活かすこと', S.next]);
+  if (on('todo')) c3.push(['次の授業ですること（ToDo）', S.todo || '']);
+  dlInto('sh-c3', c3);
+}
+function sheetUnit(){
+  document.getElementById('sh-h1').textContent = '① 見通す ― 単元の計画';
+  document.getElementById('sh-h2').textContent = '② 実行する ― 1時間ごと';
+  document.getElementById('sh-h3').textContent = '③ 振り返る ― 単元のまとめ';
+
+  var c1 = [];
+  c1.push([T.lv===5 ? '自ら見いだした単元の課題' : '単元の課題（先生）', T.lv===5 ? S.utask : T.q]);
+  if (T.lv===5) c1.push(['目的 ― なぜ取り組むのか', S.upurpose]);
+  if (on('bunkai')) c1.push(['課題を分けてみると', S.ubunkai]);
+  if (on('kyomi')) c1.push(['課題への興味', xText(S,'kyomi')]);
+  c1.push(['単元の目標', S.ugoal]);
+  if (on('bdr')) c1.push(['Be／Do／Regulate', [S.be,S.do_,S.reg].filter(Boolean).join('\n')]);
+  if (on('shiko')) c1.push(['何のために学ぶか', xText(S,'shiko')]);
+  if (on('yoki')) c1.push(['結果予期', S.yoki]);
+
+  if (on('group')){ c1.push(['グループのメンバー', S.members]); c1.push(['役割分担', S.roles]); }
+  dlInto('sh-c1', c1);
+
+  var c2 = [];
+  S.hours.forEach(function(H, i){
+    var parts = [];
+    if (H.goal) parts.push('目標：' + H.goal);
+    var base = H.plan0 || H.acts;
+    if (usedOf(base).length) parts.push(planText(base));
+    if (on('koryoku') && H.ko) parts.push('自己効力感：' + H.ko + ' ／ 5');
+    if (H.plan0){
+      var d = diffPlan(H.plan0, H.acts);
+      if (d.length){
+        parts.push('▶ 変えたところ');
+        d.forEach(function(t){ parts.push('　・' + t); });
+        var w = whyText(H.whychips, H.why);
+        if (w) parts.push('　理由：' + w);
+      }
+    }
+    if (on('checklist')){
+      var vis = CHECKS_B.map(function(x,i){ return i; }).filter(function(i){ return checkVisible(true,i); });
+      var got = vis.filter(function(i){ return H.checks.indexOf(i) >= 0; }).length;
+      if (got) parts.push('確認タイム ' + got + '／' + vis.length);
+    }
+    [['kankyo','環境の調節'],['kimochi','気持ちの調節'],['sokushin','やる気の工夫']].forEach(function(p){
+      var v = on(p[0]) ? xText(H, p[0]) : ''; if (v) parts.push(p[1] + '：' + v.replace(/\n/g,'／'));
+    });
+    if (H.good) parts.push('成果：' + H.good);
+    if (H.goodwhy) parts.push('　理由：' + H.goodwhy);
+    if (H.bad)  parts.push('課題：' + H.bad);
+    if (H.badwhy) parts.push('　理由：' + H.badwhy);
+    var mz = on('manzoku') ? xText(H,'manzoku') : ''; if (mz) parts.push('満足：' + mz);
+    if (H.next) parts.push('次に：' + H.next);
+    c2.push(['第' + (i+1) + '時　' + (hourTask(i) || H.task || ''), parts.length ? parts.join('\n') : '']);
+  });
+  dlInto('sh-c2', c2);
+
+  var c3 = [];
+  if (on('kaiketsu')) c3.push(['課題の解決度', S.ukai ? S.ukai + ' ／ 5' : '']);
+  if (on('tassei'))   c3.push(['目標の達成度', S.uta ? S.uta + ' ／ 5' : '']);
+  c3 = c3.concat([['成果・うまくいったこと', S.ugood], ['その理由', S.ugoodwhy || ''],
+            ['課題・うまくいかなかったこと', S.ubad], ['その理由', S.ubadwhy || ''],
+            ['次に活かすこと（学び方をどう変えるか）', S.unext]]);
+  if (on('group')){
+    c1.push(['グループの目標', S.ggoal || '']); c1.push(['自分の目標（集団への貢献）', S.gmy || '']);
+    c1.push(['話し合いの方法・ルール', S.grule || '']);
+    dlInto('sh-c1', c1);   /* 見通すの列にも出す */
+    c3.push(['仲間との調整のふり返り', S.ushared]);
+  }
+  dlInto('sh-c3', c3);
+}
+function readStudentInputs(){
+  S.no   = document.getElementById('s-no').value;
+  S.date = document.getElementById('s-date').value;
+  if (!isUnit()){
+    S.goal = document.getElementById('s-goal').value;
+    S.be   = document.getElementById('s-be').value;
+    S.do_  = document.getElementById('s-do').value;
+    S.reg  = document.getElementById('s-reg').value;
+    S.bunkai = document.getElementById('s-bunkai').value;
+    S.yoki = document.getElementById('s-yoki').value;
+    S.memo = document.getElementById('s-memo').value;
+    S.good = document.getElementById('s-good').value;
+    S.bad  = document.getElementById('s-bad').value;
+    S.goodwhy = document.getElementById('s-goodwhy').value;
+    S.badwhy  = document.getElementById('s-badwhy').value;
+    S.next = document.getElementById('s-next').value;
+    S.why  = document.getElementById('s-why').value;
+  }
+  saveS();
+}
+
+/* ---------- 起動 ---------- */
+function boot(){
+  var m = (location.hash||'').match(/[#&]?d=([A-Za-z0-9\-_]+)/);
+  if (m){
+    try {
+      T = unpackT(m[1]);
+      easy = !!T.ez; document.getElementById('easybtn').classList.toggle('on', easy);
+      var saved = loadS();
+      S = saved || blankS();
+      /* 先生が活動を変えた場合の整合 */
+      if (!isUnit() && (LEVELS[T.lv].act==='fixed' || LEVELS[T.lv].act==='choice')){
+        if (!S.acts || S.acts.length !== T.a.length){ S.acts = teacherActs(); S.plan0 = null; }
+        else S.acts.forEach(function(a,i){ a.name = T.a[i]; });
+      }
+      if (isUnit()){
+        if (!S.hours) S.hours = [];
+        while (S.hours.length < T.h) S.hours.push(blankHour());
+        if (S.hours.length > T.h) S.hours = S.hours.slice(0, T.h);
+        if (!S.hours.some(function(h){ return h.open; })) S.hours[0].open = true;
+      }
+      S.acts = S.acts || [];
+      S.whychips = S.whychips || []; S.goodchips = S.goodchips || []; S.badchips = S.badchips || [];
+      S.checks = S.checks || [];
+      if (S.ez != null){ easy = !!S.ez; document.getElementById('easybtn').classList.toggle('on', easy); }
+      renderStudent();
+      show('screen-student');
+      return;
+    } catch(e){
+      alert('リンクが正しくありません。先生にもう一度リンクを教えてもらってください。');
+    }
+  }
+  applyLevelDefaults();
+  renderTeacher();
+  show('screen-teacher');
+}
+document.addEventListener('input', function(ev){
+  var t = ev.target;
+  if (!S || !t || !t.id) return;
+  if (['s-no','s-date','s-goal','s-be','s-do','s-reg','s-bunkai','s-yoki',
+       's-memo','s-good','s-bad','s-goodwhy','s-badwhy','s-next','s-why'].indexOf(t.id) >= 0) readStudentInputs();
+});
+window.addEventListener('hashchange', boot);
+boot();
+</script>
+</body>
+</html>

@@ -169,7 +169,7 @@ body{background:#EEF1F5}
 .topband .modeseg button.on{background:var(--accent-soft);border-color:#fff}
 .topband .modeseg button.on b{color:var(--accent)}
 .topband .modeseg button.on span{color:#3D4854}
-#modeClass{display:grid;grid-template-columns:225px minmax(0,1fr);gap:16px;align-items:start;margin-top:14px}
+#modeClass{display:grid;grid-template-columns:252px minmax(0,1fr);gap:16px;align-items:start;margin-top:14px}
 #modeClass>.main{min-width:0}
 #modeClass .rail{flex-direction:column;position:sticky;top:14px;margin:0}
 #modeClass .rail li{flex:none}
@@ -187,7 +187,7 @@ body{background:#EEF1F5}
 #tlWrap td:nth-child(n+2):nth-child(-n+4).on{color:var(--blue)}
 #tlWrap td:nth-child(n+5):nth-child(-n+11).on{color:#C2570B}
 #tlWrap td:nth-child(n+12):nth-child(-n+14).on{color:var(--purple)}
-@media(max-width:880px){#modeClass{display:block}#modeClass .rail{flex-direction:row;position:sticky;top:8px;margin-bottom:10px}}
+@media(max-width:880px){#modeClass{display:block}#modeClass .rail{flex-direction:row;flex-wrap:wrap;position:sticky;top:8px;margin-bottom:10px}#modeClass .rail li{flex:1 1 calc(50% - 6px);min-width:0;padding:8px 8px}#modeClass .rail li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 /* 文字の工夫：UDフォント優先・全体に大きく */
 body{font-family:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif}
 h1{font-size:30px}
@@ -301,6 +301,26 @@ body.fs-xl .msg{font-size:16px}
 body.fs-xl label.f{font-size:16px}
 body.fs-xl .help::after{font-size:14.5px}
 body.fs-l .help::after{font-size:13.5px}
+.srcseg{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.srcseg .srcbtn{flex:1 1 200px;border:2px solid var(--line,#d5dde0);background:#fff;border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:700;color:var(--sub,#5b6a78);cursor:pointer;text-align:left}
+.srcseg .srcbtn.on{border-color:var(--accent,#0984a3);color:var(--accent,#0984a3);background:var(--accent-soft,#e6f3f6)}
+.srcseg .srcbtn small{display:block;font-weight:400;font-size:11.5px;margin-top:2px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.topflow{margin:12px 0 0;font-size:13px;color:#C7D0DB;line-height:1.7}
+.topflow p{margin:0}
+.topflow .flow-main{color:#fff;font-size:14px}
+.topflow .flow-main b{background:#fff;color:#1F2733;border-radius:6px;padding:1px 8px;margin-right:4px}
+.topflow .flow-sub{margin-top:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.topflow button{border:1px solid #AEB8C4;background:#2A3442;color:#fff;border-radius:9px;padding:7px 14px;min-height:40px;font-weight:700;font-size:13px;cursor:pointer}
+.topflow button:hover{background:#3A4658}
+body.pmode .topflow .flow-main b{color:#3B2327}
+body.pmode .topflow button{background:#4A2E31;border-color:#C9A9AC}
+body.fs-xl .topflow{font-size:15.5px}
+body.fs-xl .topflow .flow-main{font-size:16.5px}
+body.fs-xl .topflow button{font-size:15px}
+p.lead{font-size:12.5px;color:#3D4854;margin:0 0 8px;line-height:1.6}
+body.fs-xl p.lead{font-size:15px}
+body.fs-l p.lead{font-size:13.5px}
 </style>
 </head>
 <body>
@@ -308,8 +328,11 @@ body.fs-l .help::after{font-size:13.5px}
 <header>
 <h1>ふりかえり見取りボード</h1>
 <p class="subtitle">学習計画表を一括で読み取り、振り返りの見取りと明日の声かけにつなぐ（教師用）</p>
+<div class="topflow">
+  <p class="flow-main"><b>基本の流れ</b>　子どもがレギュレイトフォーム（学習計画表）に書いた振り返りを、そのまま読み込んで見取ります。</p>
+  <p class="flow-sub">独自の計画表をお使いの学級は、<button type="button" id="btnTemplateTop">記入書式をダウンロード（Excel・学級全体用）</button>に入力して読み込めます。</p>
+</div>
 </header>
-<div class="notice">教師の見取り用ボードです。記述はこの端末の中だけで処理され、どこにも送信されません。<details class="more"><summary>くわしく</summary><span style="display:block;margin-top:4px">S〜Dの段階は指導の手がかりであり、成績の評定ではありません。子どもに返す・掲示するものではありません。点数・順位・学級平均は出しません（くらべる相手は前回のじぶんだけ）。</span></details></div>
 <div class="modeseg">
 <button id="modeClassBtn" class="on"><b>学習者全体の見取り</b><span>クラス全員の「今日の振り返り」をまとめて見る</span></button>
 <button id="modePersonalBtn"><b>個人の変容の見取り</b><span>一人の子の振り返りを、時間の流れで見る</span></button>
@@ -319,37 +342,49 @@ body.fs-l .help::after{font-size:13.5px}
 <div id="modeClass">
 <ol class="rail">
 <li data-stepnav="1" class="cur"><i>1</i><span>課題を入れる</span></li>
-<li data-stepnav="2"><i>2</i><span>表を読み込む</span></li>
+<li data-stepnav="2"><i>2</i><span>ふりかえりを読み込む</span></li>
 <li data-stepnav="3"><i>3</i><span>結果を見る</span></li>
 <li data-stepnav="4"><i>4</i><span>書き出す</span></li>
 </ol>
 <div class="main">
-<div class="hero">
-<div class="ht"><b>はじめてですか？　まず動きを見てみましょう<button class="help" type="button" aria-label="説明" data-tip="架空の24人の学級（すべてAIがつくった架空の記述。実在の児童生徒は含みません）で、③の結果がどう出るかを体験できます。実際のデータはあとから②で読み込めます。">？</button></b></div>
-<button class="gobtn big" id="btnDemo">▶ 例の学級で見てみる</button>
-</div>
 <div class="panel" data-steppanel="1">
-<h2><span class="step">1</span>本時の課題を入れる（学級共通）</h2>
+<h2><span class="step">1</span>本時の課題を入れる（学級共通）<small class="gnote" style="font-weight:400">表に「課題」の列があるときは空欄のままで結構です</small></h2>
 <input type="text" id="inKadai" autocomplete="off" placeholder="れい：地域の水をきれいに保つために、自分たちにできることを調べて提案をまとめよう">
 </div>
 <div class="panel" data-steppanel="2">
-<h2><span class="step">2</span>目標・ふりかえりの読み込み<button class="help" type="button" aria-label="説明" data-tip="表のままコピーして貼り付けられます（区切りは自動判別）。ファイル（.csv／.txt／.xlsx）もそのまま読み込めます。Googleスプレッドシートは、表をコピーして貼り付けるか .xlsx／.csv でダウンロードしてください。表に「課題」の列があるときは、そちらを①より優先して判定します。1行目の見出しは、あってもなくてもかまいません。">？</button></h2>
-  
-  
-  <div style="display:flex;gap:8px;margin:0 0 8px;flex-wrap:wrap">
-    <label class="subbtn filebtn">表のファイルを選ぶ（.csv／.txt／.xlsx）<input type="file" id="inFile" accept=".csv,.tsv,.txt,.xlsx" style="display:none"></label>
+<h2><span class="step">2</span>目標・ふりかえりの読み込み</h2>
+<div class="srcseg">
+  <button type="button" class="srcbtn on" data-src="form">レギュレイトフォームから<small>基本の流れ。子どもの「先生にわたす」で集めたもの</small></button>
+  <button type="button" class="srcbtn" data-src="sheet">記入書式から<small>独自の計画表をお使いの場合（Excel・スプレッドシート）</small></button>
+</div>
+<div id="srcSheet" style="display:none">
+  <p class="lead">上の「記入書式」に入力したファイルを選びます。自分の表でも、1行目に <b>番号・課題・目標・ふりかえり</b> の見出しがあれば読めます。</p>
+  <div class="btnrow">
+    <label class="subbtn filebtn">表のファイルを選ぶ（.xlsx／.csv）<input type="file" id="inFile" accept=".csv,.tsv,.txt,.xlsx" style="display:none"></label>
   </div>
-  <label class="f" for="inPaste">以下に目標・振り返りを貼り付けてください</label>
-  <textarea id="inPaste" autocomplete="off" placeholder="れい（列の順は自由）：&#10;番号	Be	Do	Regulate	ふりかえり&#10;01	川のごみの多い場所を…	班でごみの種類を…	調べる前に…	川の写真をくらべて…"></textarea>
-  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-    <button class="subbtn" id="btnParse">貼り付けた表を読み込む</button>
+  <details class="more"><summary>表をコピーして貼り付ける場合はこちら</summary>
+  <label class="f" for="inPaste">表を貼り付け</label>
+  <textarea id="inPaste" autocomplete="off" placeholder="れい（列の順は自由）：&#10;番号	課題	目標	ふりかえり&#10;01	地域の水を…	ごみの多い場所を説明できるようにする。班で表に整理する。	川の写真をくらべて…"></textarea>
+  <div class="btnrow" style="margin-top:8px"><button class="subbtn" id="btnParse">貼り付けた表を読み込む</button></div>
+  </details>
+</div>
+<div id="srcForm">
+  <p class="lead">子どもがレギュレイトフォームの<b>「先生にわたす」</b>で出力したファイルを、クラス分まとめて選びます。</p>
+  <div class="btnrow">
+    <label class="subbtn filebtn">レギュレイトフォームで出力したファイルを選ぶ（.json・複数可）<input type="file" id="inFileForm" accept=".json,.txt" multiple style="display:none"></label>
   </div>
+  <details class="more"><summary>ファイルではなく「コピー」で集めた場合はこちら</summary>
+  <label class="f" for="inPasteForm">コピーしたものを、クラス分まとめて貼り付け（1人1行）</label>
+  <textarea id="inPasteForm" autocomplete="off" placeholder="番号	日付	教科	段階	課題	目標	うまくいったこと	うまくいった理由	うまくいかなかったこと	うまくいかなかった理由	次に活かすこと	仲間との調整	方略番号&#10;01	11/10	総合	3	地域の水を…	…	…"></textarea>
+  <div class="btnrow" style="margin-top:8px"><button class="subbtn" id="btnParseForm">貼り付けたものを読み込む</button></div>
+  </details>
+</div>
   <div class="msg" id="msgParse"></div>
   <div id="mapArea" style="display:none">
     <p class="foot" id="mapSummary" style="margin:8px 0 4px"></p>
     <details id="mapDetail">
       <summary class="foot" style="cursor:pointer">列の割り当てを確かめる・直す</summary>
-      <p class="foot" style="margin:6px 0 4px">貼り付けた表の<b>どの列が「番号」「課題」「ふりかえり」…にあたるか</b>の対応づけです。自動で推測するので、ふだんは直す必要はありません。まちがっているときだけ選び直してください。</p>
+      <p class="foot" style="margin:6px 0 4px">まちがっているときだけ選び直してください。</p>
       <div class="maprow" id="mapSelects"></div>
     </details>
   </div>
@@ -358,14 +393,7 @@ body.fs-l .help::after{font-size:13.5px}
 <details id="resultsWrap" data-steppanel="3">
 <summary class="wrapsum"><span class="step">3</span>　見取りの結果（Ⅰ〜Ⅳ）　—　タップで開閉</summary>
 <div class="panel ghost" id="emptyState">
-<p style="font-weight:700;margin-bottom:4px">ここに見取りの結果が出ます</p>
-<p class="foot" style="margin:0 0 8px">①課題を入れる → ②表を読み込む → 「読み取る」を押すと、次の4つが並びます（下はイメージ）。</p>
-<div class="skel">
-<div class="sk"><span>Ⅰ 学級のいま</span></div>
-<div class="sk"><span>Ⅱ 学級マトリクス</span></div>
-<div class="sk"><span>Ⅲ 一人ひとりへの手がかり</span></div>
-<div class="sk"><span>Ⅳ ペアの提案</span></div>
-</div>
+<p class="foot" style="margin:0">ここに見取りの結果が出ます。②で読み込んで「読み取る」を押してください。</p>
 </div>
 <div id="resultsBody" style="display:none">
 
@@ -410,6 +438,7 @@ body.fs-l .help::after{font-size:13.5px}
 <h2><span class="step">4</span>書き出し</h2>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
 <button class="subbtn" id="btnCsv" disabled>見取り表をCSVで保存（見取り用・評定ではない）</button>
+<button class="subbtn" id="btnJson" disabled>学級の傾向を保存（匿名・デザイナー用 .json）</button>
 <button class="subbtn" id="btnPrint" disabled onclick="window.print()">このボードを印刷</button>
 <button class="subbtn" id="btnClear" type="button" style="margin-left:auto">クリア（はじめの画面にもどる）</button>
 </div>
@@ -420,10 +449,21 @@ body.fs-l .help::after{font-size:13.5px}
 <div id="modePersonal" style="display:none">
 
 <div class="panel">
-  <h2><span class="step">1</span>一人分の学習計画表の読み込み<button class="help" type="button" aria-label="説明" data-tip="一人の子の学習計画表（複数の時間分）を読み込みます。表のままコピーして貼り付けるか、ファイル（.csv／.txt／.xlsx）を選びます。写真・PDF（.jpg／.png／.pdf）はAIで文字に起こしてから読み込みます（下の設定と注意をご覧ください）。">？</button></h2>
-  
+  <h2><span class="step">1</span>一人分の学習計画表の読み込み</h2>
+  <div class="srcseg" id="srcsegP">
+    <button type="button" class="srcbtn on" data-srcp="form">レギュレイトフォームから<small>基本の流れ。一人の子の「先生にわたす」のファイル（複数の時間分）</small></button>
+    <button type="button" class="srcbtn" data-srcp="sheet">記入書式から<small>独自の計画表をお使いの場合（Excel・写真・PDF）</small></button>
+  </div>
+  <div id="srcFormP">
+    <p class="lead">一人の子がレギュレイトフォームの<b>「先生にわたす」</b>で出力したファイルを、複数の時間分まとめて選びます。</p>
+    <div class="btnrow">
+      <label class="subbtn filebtn">レギュレイトフォームで出力したファイルを選ぶ（.json・複数可）<input type="file" id="inFileFormP" accept=".json,.txt" multiple style="display:none"></label>
+    </div>
+  </div>
+  <div id="srcSheetP" style="display:none">
+  <p class="lead">上の「記入書式」に古い回から順に入力したファイルを選びます。写真・PDFはAIで文字に起こしてから読み込みます。</p>
   <div style="display:flex;gap:8px;margin:0 0 8px;flex-wrap:wrap">
-    <label class="subbtn filebtn">表のファイルを選ぶ（.csv／.txt／.xlsx）<input type="file" id="inFileP" accept=".csv,.tsv,.txt,.xlsx" style="display:none"></label>
+    <label class="subbtn filebtn">表のファイルを選ぶ（.xlsx／.csv）<input type="file" id="inFileP" accept=".csv,.tsv,.txt,.xlsx,.json" multiple style="display:none"></label>
     <label class="subbtn filebtn">写真・PDFを読み込む（AI利用）<input type="file" id="inFileImgP" accept="image/jpeg,image/png,application/pdf" multiple style="display:none"></label>
   </div>
   <details class="more" id="aiSetP" style="margin-top:8px">
@@ -452,18 +492,21 @@ body.fs-l .help::after{font-size:13.5px}
     ・Gemini：<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio − APIキー</a>（Googleアカウントで無料から作成できます）<br>
     ・Claude：<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Anthropic Console − API Keys</a>（要アカウント・有料）</p>
   </details>
-  <label class="f" for="inPasteP">以下に課題・目標・振り返りを貼り付けてください</label>
+  </div>
+  <details class="more"><summary>ファイルではなく「コピー」で集めた場合はこちら</summary>
+  <label class="f" for="inPasteP">コピーしたものを貼り付け（1行＝1時間分）</label>
   <textarea id="inPasteP" autocomplete="off" placeholder="れい（1行＝1時間分。列の順は自由）：&#10;回	課題	Be	Do	Regulate	ふりかえり&#10;1	川のごみを調べよう	ごみの種類を説明できる	班で数える	時間を守る	ペットボトルが多いことが分かった。"></textarea>
   <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-    <button class="subbtn" id="btnParseP">貼り付けた表を読み込む</button>
+    <button class="subbtn" id="btnParseP">貼り付けたものを読み込む</button>
   </div>
+  </details>
   <div class="msg" id="msgParseP"></div>
   <button class="gobtn" id="btnRunP" style="display:none">変容を読み取る</button>
 </div>
 
 <details id="resultsWrapP">
   <summary class="wrapsum"><span class="step">2</span>　見取りの結果　—　タップで開閉</summary>
-  <div class="panel" id="emptyStateP">ここに一人の子の変容が出ます。①で学習計画表（複数の時間分）を読み込むと，①の中に「変容を読み取る」ボタンが現れます。それを押してください。</div>
+  <div class="panel" id="emptyStateP"><p class="foot" style="margin:0">ここに一人の子の変容が出ます。①で読み込んで「変容を読み取る」を押してください。</p></div>
   <div id="resultsBodyP" style="display:none">
     <div class="panel"><h2>Ⅰ 変容タイムライン（●＝書けている／・＝まだ）</h2>
       <div class="tablewrap" id="tlWrap"></div></div>
@@ -483,14 +526,9 @@ body.fs-l .help::after{font-size:13.5px}
   </div>
 </div>
 
-<details class="panel practice">
-  <summary><span class="step">4</span>　架空の一人の例（6時間分）</summary>
-  <p class="foot" style="margin:8px 0 10px">一人の学習計画表を読み込むと、このように変容が見えます。例はすべてAIがつくった架空の記述です（実在の児童生徒は含みません）。</p>
-  <button class="subbtn" id="btnDemoP">例を表示する</button>
-</details>
-
 </div><!-- /modePersonal -->
-<p class="foot" style="text-align:center">ふりかえり見取りボード v3.6（試作）／システム開発課／判定のものさし：<code>調整方略リスト（案）14</code>／端末内で完結・通信なし</p>
+<div class="notice" style="margin-top:18px">教師の見取り用ボードです。記述はこの端末の中だけで処理され、どこにも送信されません。<details class="more"><summary>くわしく</summary><span style="display:block;margin-top:4px">S〜Dの段階は指導の手がかりであり、成績の評定ではありません。子どもに返す・掲示するものではありません。点数・順位・学級平均は出しません（くらべる相手は前回のじぶんだけ）。</span></details></div>
+<p class="foot" style="text-align:center">ふりかえり見取りボード v4.3（試作）／システム開発課／判定のものさし：<code>調整方略リスト（案）14</code>／端末内で完結・通信なし</p>
 </div>
 <script>
 "use strict";
@@ -970,8 +1008,8 @@ function msg(el, cls, text){ el.className = "msg " + cls; el.textContent = text;
 $("btnParse").onclick = () => {
   const t = $("inPaste").value;
   if (!t.trim()) { msg($("msgParse"), "err", "貼り付け欄が空です。表をコピーして貼り付けてください。"); return; }
-  生表 = 表parse(t);
-  if (!生表 || !生表.行.length) { msg($("msgParse"), "err", "表として読み取れませんでした。ロイロノートや表計算ソフトの表を、そのままコピーして貼り付けてください。"); return; }
+  生表 = 欄を整える(表parse(t));
+  if (!生表 || !生表.行.length) { msg($("msgParse"), "err", "表として読み取れませんでした。表計算ソフトの表を、そのままコピーして貼り付けてください。"); return; }
   const 氏名注意 = 生表.見出し.some((_, i) => 氏名列らしい(i)) ? "「氏名」らしき列は取り込み候補から外しました。" : "";
   msg($("msgParse"), "ok", 生表.行.length + "行を読み取りました。" + 氏名注意 + "列の対応を確認してください。");
   mapUI();
@@ -997,6 +1035,132 @@ $("inFile").onchange = async e => {
   if (t.indexOf("\uFFFD") >= 0) t = await 読む("shift-jis");   /* ExcelのCSVはShift_JISが多い */
   $("inPaste").value = t;
   $("btnParse").click();
+};
+
+
+/* =====================================================================
+   T2a. 読み込みの入口（v4.0）：記入書式のダウンロード／計画表から／欄のある表
+   ===================================================================== */
+const 記入書式B64 = { class: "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", personal: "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" };
+function 書式ダウンロード(kind){
+  const bin = atob(記入書式B64[kind]); const b = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+  const blob = new Blob([b], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = kind === "class" ? "記入書式_学級全体の見取り.xlsx" : "記入書式_個人の変容の見取り.xlsx";
+  a.click(); URL.revokeObjectURL(a.href);
+}
+/* 一番上の「記入書式をダウンロード」：いま表示しているモードの書式を出す */
+function 書式ボタン更新(){
+  const b = $("btnTemplateTop"); if (!b) return;
+  const personal = $("modePersonal").style.display !== "none";
+  b.textContent = personal ? "記入書式をダウンロード（Excel・個人の変容用）" : "記入書式をダウンロード（Excel・学級全体用）";
+}
+$("btnTemplateTop").onclick = () => 書式ダウンロード($("modePersonal").style.display !== "none" ? "personal" : "class");
+
+/* 入口の切り替え（レギュレイトフォームから／記入書式から）── 学級モード */
+Array.prototype.forEach.call(document.querySelectorAll(".srcseg .srcbtn[data-src]"), b => {
+  b.onclick = () => {
+    Array.prototype.forEach.call(document.querySelectorAll(".srcseg .srcbtn[data-src]"), x => x.classList.toggle("on", x === b));
+    $("srcSheet").style.display = b.getAttribute("data-src") === "sheet" ? "" : "none";
+    $("srcForm").style.display = b.getAttribute("data-src") === "form" ? "" : "none";
+  };
+});
+/* 同・個人モード */
+Array.prototype.forEach.call(document.querySelectorAll(".srcseg .srcbtn[data-srcp]"), b => {
+  b.onclick = () => {
+    Array.prototype.forEach.call(document.querySelectorAll(".srcseg .srcbtn[data-srcp]"), x => x.classList.toggle("on", x === b));
+    $("srcSheetP").style.display = b.getAttribute("data-srcp") === "sheet" ? "" : "none";
+    $("srcFormP").style.display = b.getAttribute("data-srcp") === "form" ? "" : "none";
+  };
+});
+
+/* 計画表のリンク（#d=…）から本時の課題を取り出す。リンクが持つのは先生のひな形だけ（子どもの記入は含まない） */
+function 計画表リンク(text){
+  const m = String(text || "").match(/[#&]d=([A-Za-z0-9\-_]+)/);
+  if (!m) return null;
+  try {
+    const s = atob(m[1].replace(/-/g, "+").replace(/_/g, "/"));
+    const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+    const p = new TextDecoder().decode(b).split("|");
+    if (p[0] !== "2" && p[0] !== "3") return null;
+    const un = x => String(x == null ? "" : x).replace(/%3B/g, ";").replace(/%7C/g, "|").replace(/%25/g, "%");
+    return { 課題: un(p[4]) || un(p[3]), 教科: un(p[2]), 段階: +p[1],
+             時間ごとの課題: (p[10] ? p[10].split(";").map(un) : []) };
+  } catch (e) { return null; }
+}
+
+/* 計画表の「先生にわたす」で集めたもの（1人1行・見出し行の重複あり）を表にする */
+function 計画表テキストから表(text){
+  const lines = String(text || "").split(/\r?\n/).map(l => l.replace(/\s+$/, "")).filter(l => l.trim());
+  const 見出し行 = l => /番号|回|日付/.test(l) && /ふりかえり|うまくいった|振り返り/.test(l);
+  const heads = lines.filter(見出し行);
+  const body = lines.filter(l => !見出し行(l) && !/[#&]d=/.test(l));
+  if (!heads.length && !body.length) return null;
+  return 表parse([heads[0] || "番号\tふりかえり"].concat(body).join("\n"));
+}
+/* 計画表の保存ファイル（.json）：{形式:"regulate-form-record-v1", 記録:[{…}]} または 記録の配列 */
+const 計画表項目順 = ["番号","日付","教科","段階","課題","目標","Be","Do","Regulate","うまくいったこと","うまくいった理由","うまくいかなかったこと","うまくいかなかった理由","次に活かすこと","仲間との調整","方略番号","ふりかえり"];
+function 計画表JSONから表(objs){
+  const recs = [];
+  objs.forEach(o => { const r = Array.isArray(o) ? o : (o && Array.isArray(o.記録) ? o.記録 : (o && typeof o === "object" ? [o] : [])); r.forEach(x => recs.push(x)); });
+  if (!recs.length) return null;
+  const keys = 計画表項目順.filter(k => recs.some(r => r[k] != null && String(r[k]).trim()));
+  const 行 = recs.map(r => keys.map(k => Array.isArray(r[k]) ? r[k].join(",") : String(r[k] == null ? "" : r[k]).replace(/[\t\r\n]+/g, " ").trim()));
+  return { 見出し: keys.slice(), 行: 行 };
+}
+/* 欄が分かれて届いた表（うまくいったこと／理由／…）：「ふりかえり」列を合成し、欄の有無を覚えておく */
+function 欄を整える(表){
+  if (!表) return 表;
+  const h = 表.見出し, find = re => h.findIndex(x => re.test(x));
+  const i = { 成果: find(/うまくいったこと/), 理由1: find(/うまくいった理由/), 課題: find(/うまくいかなかったこと/),
+              理由2: find(/うまくいかなかった理由/), 次: find(/次に活かす/), 仲間: find(/仲間との調整/), 方略: find(/方略番号|方略/) };
+  表.欄 = null;
+  if (i.成果 < 0 && i.課題 < 0 && i.次 < 0) return 表;
+  表.欄 = i;
+  if (find(/ふりかえり|振り返り/) < 0) {
+    h.push("ふりかえり");
+    表.行.forEach(r => {
+      const parts = [];
+      [i.成果, i.理由1, i.課題, i.理由2, i.次, i.仲間].forEach(ix => {
+        const v = ix >= 0 ? String(r[ix] || "").trim() : "";
+        if (v) parts.push(/[。！？!?]$/.test(v) ? v : v + "。");
+      });
+      while (r.length < h.length - 1) r.push("");
+      r.push(parts.join(""));
+    });
+  }
+  return 表;
+}
+function 欄の有無(表, r){
+  if (!表 || !表.欄) return null;
+  const i = 表.欄, has = ix => ix >= 0 && !!String(r[ix] || "").trim();
+  return { 成果: has(i.成果), 課題: has(i.課題), 理由: has(i.理由1) || has(i.理由2), 適用: has(i.次), 協働: has(i.仲間),
+           方略: i.方略 >= 0 ? String(r[i.方略] || "").split(/[,、;；\s]+/).filter(Boolean) : [] };
+}
+function 表を受け取る(表, リンク){
+  if (リンク && リンク.課題 && !$("inKadai").value.trim()) $("inKadai").value = リンク.課題;
+  生表 = 欄を整える(表);
+  if (!生表 || !生表.行.length) { msg($("msgParse"), "err", "読み取れる行がありませんでした。「先生にわたす」でコピーしたものを、そのまま貼り付けてください。"); return; }
+  msg($("msgParse"), "ok", 生表.行.length + "人分を読み取りました。" + (リンク && リンク.課題 ? "本時の課題も取り込みました。" : "") + "「読み取る」を押してください。");
+  mapUI();
+}
+$("btnParseForm").onclick = () => {
+  const t = $("inPasteForm").value;
+  if (!t.trim()) { msg($("msgParse"), "err", "貼り付け欄が空です。"); return; }
+  表を受け取る(計画表テキストから表(t), 計画表リンク(t));
+};
+$("inFileForm").onchange = async e => {
+  const files = Array.prototype.slice.call(e.target.files || []); e.target.value = "";
+  if (!files.length) return;
+  const objs = [], texts = [];
+  for (const f of files) {
+    const t = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.readAsText(f, "utf-8"); });
+    try { objs.push(JSON.parse(t)); } catch (err) { texts.push(t); }
+  }
+  let 表 = objs.length ? 計画表JSONから表(objs) : null;
+  if (!表 && texts.length) 表 = 計画表テキストから表(texts.join("\n"));
+  表を受け取る(表, 計画表リンク(texts.join("\n")));
 };
 
 /* =====================================================================
@@ -1114,6 +1278,13 @@ function 一括判定(rows){
     const A = {}; AK.forEach(k => A[k] = !!集.A[k].有無);
     const B = {}; BK.forEach(k => B[k] = !!集.B[k]);
     const Cx = { I: !!集.C.I, You: !!集.C.You, We: !!集.C.We };
+    /* 計画表から欄が分かれて届いたときは、欄に記入があることも根拠にする（語句照合の取りこぼし防止。辞書・エンジンは無変更） */
+    if (row.欄) {
+      if (row.欄.成果) B["成果の自己評価"] = true;
+      if (row.欄.課題) B["課題の自己評価"] = true;
+      if (row.欄.理由) B["原因帰属"] = true;
+      if (row.欄.適用) B["適用"] = true;
+    }
     /* 目標の内訳（Be＝学習内容／Do＝行動／Regulate＝調整）を、それぞれの語で個別に照合し、
        どの文でそう読めるかも引用できるようにする（「変容の読み取り」でBe/Doを分けて説明するため） */
     const 目標部分語 = s => 語抽出(s).filter(g => !結果.課題語.some(k => k.indexOf(g) >= 0 || g.indexOf(k) >= 0));
@@ -1127,7 +1298,8 @@ function 一括判定(rows){
     目標内訳.読み分けた = 読み分けた;   /* 1列の目標文から自動で読み分けたことを画面に添えるため */
     const 課題引用 = 語含む文(結果, 結果.課題語);
     return { 番号: row.番号, 課題: 課題, 本文: row.本文, 目標: { Be: be, Do: ドゥ, Regulate: reg, まとめ: 目標まとめ },
-             結果: 結果, 集: 集, A: A, B: B, C: Cx, 段階: 段階判定(A, B), 目標内訳: 目標内訳, 課題引用: 課題引用 };
+             結果: 結果, 集: 集, A: A, B: B, C: Cx, 段階: 段階判定(A, B), 目標内訳: 目標内訳, 課題引用: 課題引用,
+             欄: row.欄 || null, 方略番号: (row.欄 && row.欄.方略) ? row.欄.方略 : [] };
   });
   return { 子ら: 子ら };
 }
@@ -1141,28 +1313,22 @@ $("btnRun").onclick = () => {
     Be: sel["Be"] >= 0 ? r[sel["Be"]] : "", Do: sel["Do"] >= 0 ? r[sel["Do"]] : "",
     Regulate: sel["Regulate"] >= 0 ? r[sel["Regulate"]] : "",
     目標: sel["目標"] >= 0 ? r[sel["目標"]] : "",
+    欄: 欄の有無(生表, r),
   })).filter(r => r.番号 && r.本文);
   if (!rows.length) { msg($("msgParse"), "err", "番号と振り返りの両方がある行が見つかりませんでした。"); return; }
   学級 = 一括判定(rows);
   boardOn();
 };
-$("btnDemo").onclick = () => {
-  const d = 練習学級;
-  $("inKadai").value = d.課題;
-  学級 = 一括判定(d.児童.map(c => ({ 番号: c.番号, 本文: c.本文, Be: c.目標.Be, Do: c.目標.Do, Regulate: c.目標.Regulate })));
-  boardOn();
-};
-
 /* 開いた直後はまっさらに。ブラウザの入力復元（再読み込み・「戻る」）はスクリプトの後に
    走ることがあるため、少し遅れてもう一度と、bfcache復帰（pageshow）でも実行する */
 function まっさらに(){
-  $("inKadai").value = ""; $("inPaste").value = "";
+  $("inKadai").value = ""; $("inPaste").value = ""; $("inPasteForm").value = "";
   $("msgParse").className = "msg";
   $("mapArea").style.display = "none";
   $("btnRun").style.display = "none";
   $("emptyState").style.display = "";
   $("resultsBody").style.display = "none";
-  $("btnCsv").disabled = true;
+  $("btnCsv").disabled = true; $("btnJson").disabled = true;
   const bp = $("btnPrint"); if (bp) bp.disabled = true;
   const rw = $("resultsWrap"); if (rw) rw.open = false;
   学級 = null; 生表 = null;
@@ -1181,7 +1347,7 @@ if (window.addEventListener) window.addEventListener("pageshow", e => { if (e &&
 function boardOn(){ 開行 = -1; 並び = "no"; sortBtns();
   $("emptyState").style.display = "none";
   $("resultsBody").style.display = "block";
-  $("btnCsv").disabled = false;
+  $("btnCsv").disabled = false; $("btnJson").disabled = false;
   const bp = $("btnPrint"); if (bp) bp.disabled = false;
   const w = $("resultsWrap"); if (w) w.open = true;
   描画();
@@ -1421,9 +1587,25 @@ function 詳細html(c){
       '<div class="sent">' + esc(s.文) + '<span class="kind ' + s.別 + '">' + s.別 + '</span>' +
       (s.タグ.length ? '<div class="tglst">' + s.タグ.map(t => '<span class="tg">' + esc(判定辞書_観点B[t.key] ? 判定辞書_観点B[t.key].くわしい : (判定辞書_観点C[t.key] ? 判定辞書_観点C[t.key].くわしい : t.key)) + '</span>').join("") + '</div>' : "") +
       '</div>').join("") +
+    (c.欄 ? '<p class="foot" style="margin-top:6px">※ 計画表の欄（うまくいったこと・理由・うまくいかなかったこと・次に活かすこと）に記入があるものは、その欄の有無も根拠にしています。</p>' : "") +
     '<p class="foot">※ 機械の読み取りです。実際の見取りとちがう場合は、この判定にとらわれず先生の読みを優先してください。</p></div>';
 }
 
+/* --- 学級の傾向（匿名）JSON書き出し：番号も記述も含めない。デザイナーの見取り図へ戻すための形 --- */
+$("btnJson").onclick = () => {
+  const arr = (学級 && 学級.子ら) || [];
+  const 人数 = k => arr.filter(c => (AK.indexOf(k) >= 0 ? c.A[k] : (BK.indexOf(k) >= 0 ? c.B[k] : c.C[k]))).length;
+  const 要素 = {}; AK.concat(BK).forEach(k => 要素[k] = 人数(k));
+  const 主体 = { I: 人数("I"), You: 人数("You"), We: 人数("We") };
+  const 段階 = { S: 0, A: 0, B: 0, C: 0, D: 0 }; arr.forEach(c => { 段階[c.段階] = (段階[c.段階] || 0) + 1; });
+  const 方略 = {}; arr.forEach(c => (c.方略番号 || []).forEach(no => { 方略[no] = (方略[no] || 0) + 1; }));
+  const out = { 形式: "mitori-class-summary-v1", 作成日: new Date().toISOString().slice(0, 10), 課題: $("inKadai").value.trim(),
+                人数: arr.length, 要素ごとの人数: 要素, 主体ごとの人数: 主体, 段階の分布: 段階, 方略番号の出現: 方略,
+                注記: "見取り用の匿名集計です。番号・氏名・記述は含みません。評定には使いません。" };
+  const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "学級の傾向_" + out.作成日 + ".json"; a.click(); URL.revokeObjectURL(a.href);
+};
 /* --- CSV書き出し --- */
 $("btnCsv").onclick = () => {
   const arr = 並べた子ら();
@@ -1445,232 +1627,6 @@ $("btnCsv").onclick = () => {
 };
 
 /* =====================================================================
-   T7. 練習用の架空学級データ（原本：学級ダミーデータ_v1.json）
-   すべてAIが生成した架空の記述。実在の児童生徒・学校・地域とは無関係。氏名なし。
-   ===================================================================== */
-const 練習学級 = {
- "課題": "地域の水をきれいに保つために、自分たちにできることを調べて提案をまとめよう",
- "児童": [
-  {
-   "番号": "01",
-   "目標": {
-    "Be": "川のごみの多い場所を、写真と数をもとに説明できる",
-    "Do": "班でごみの種類を数えて表に整理する",
-    "Regulate": "調べる前に何を数えるかを決めてから動く"
-   },
-   "本文": "川の写真をくらべて、ごみが多いのは橋の下だと分かった。理由は、休みの日に人が集まる場所だからだと思う。班でごみの種類を数えて表に整理したので、どこに何が多いかがはっきりした。まだ提案の形にはできていない。次は、数えた数字を使って「橋の下にごみ箱をふやす」という提案を書きたい。これからは、調べる前に何を数えるかを決めてから動く進め方に変えていきたい。"
-  },
-  {
-   "番号": "02",
-   "目標": {
-    "Be": "ごみが増える原因を、聞き取りをもとに説明できる",
-    "Do": "川の清掃をしている人にインタビューする",
-    "Regulate": "聞くことを先にメモしてから行く"
-   },
-   "本文": "川の清掃をしている人にインタビューして、ポイ捨てが一番の原因だと分かった。ポスターで呼びかければ減らせると考えた。でも、どこにはるといいかまでは決められなかった。次は、人がよく通る場所を調べてからポスターの場所を決めたい。"
-  },
-  {
-   "番号": "03",
-   "目標": {
-    "Be": "川のごみの種類を調べて、多いものを説明できる",
-    "Do": "拾ったごみを分けて数える",
-    "Regulate": "時間内に数え終える"
-   },
-   "本文": "川のごみを集めて、ペットボトルが多いことが分かった。楽しかったです。"
-  },
-  {
-   "番号": "04",
-   "目標": {
-    "Be": "川のごみの量を数えて記録できる",
-    "Do": "地点ごとに写真をとる",
-    "Regulate": "班の人と分たんする"
-   },
-   "本文": "川のごみを数えることができなかった。"
-  },
-  {
-   "番号": "05",
-   "目標": {
-    "Be": "水をよごす原因を、実験の結果をもとに説明できる",
-    "Do": "油をふきとってから流す実験をする",
-    "Regulate": "調べたことをだれに伝えるかを決めてから動く"
-   },
-   "本文": "台所から流れる油が水をよごす一番の原因だと分かった。理由は、油は水にとけないので下水でも取り切れないからだ。実験で、油を紙でふきとってから流すと、あわの出方がちがうことを表にまとめられた。まだ、家の人に伝える方法までは考えられていない。次は、実験の写真を使って家族に伝えるチラシを作りたい。これからは、調べたことを「だれに伝えるか」まで決めてから実験する進め方にしたい。"
-  },
-  {
-   "番号": "06",
-   "目標": {
-    "Be": "洗剤の量と水のよごれの関係を説明できる",
-    "Do": "洗剤の量をかえる実験をする",
-    "Regulate": "はかる条件をそろえる"
-   },
-   "本文": "洗剤の量をへらす実験をした。少ない洗剤でもあわは十分に出ることが分かった。とちゅうであわの高さをはかる場所がばらばらだと気づいて、はかる位置をそろえた。次は、洗剤の種類を変えてくらべたい。"
-  },
-  {
-   "番号": "07",
-   "目標": {
-    "Be": "洗剤と水のよごれの関係を説明できる",
-    "Do": "家の人に洗剤の使い方を聞く",
-    "Regulate": "時間内にまとめる"
-   },
-   "本文": "洗剤を使いすぎると水がよごれることが分かった。よかったです。"
-  },
-  {
-   "番号": "08",
-   "目標": {
-    "Be": "家庭の水がどこへ行くのかを説明できる",
-    "Do": "家族に聞いて下水の道すじを図にする",
-    "Regulate": "時間の使い方に気を付ける"
-   },
-   "本文": "家で使った水がどこへ行くのかを家族に聞いて、下水道を通ることが分かった。でも、どこできれいになるのかは調べられなかった。時間の使い方がうまくいかなかったからだと思う。次は、下水のしくみを図で整理したい。"
-  },
-  {
-   "番号": "09",
-   "目標": {
-    "Be": "川の三か所の水質のちがいを、数値をもとに説明できる",
-    "Do": "パックテストではかって表に整理する",
-    "Regulate": "条件をそろえてからはかる"
-   },
-   "本文": "パックテストで川の三か所の水をくらべて、下流ほど数値が高いことを表に整理できた。理由は、下流には家や店が多くて生活排水が入るからだと思う。とちゅうで、天気によって数値が変わることに気づいて、同じ日の同じ時間にはかり直した。まだ、メダカがすめる水質かどうかまでは調べられていない。次は、生き物の数と水質をならべてくらべたい。これからは、条件をそろえてからはかる調べ方に変えていきたい。"
-  },
-  {
-   "番号": "10",
-   "目標": {
-    "Be": "生き物のいる場所と水のきれいさの関係を説明できる",
-    "Do": "班で場所ごとに生き物を記録する",
-    "Regulate": "時間内に見回りを終える"
-   },
-   "本文": "川でメダカとザリガニを見つけた。生き物がいる場所は水がきれいだと考えた。班で場所ごとに見つけた生き物を記録した。次は、生き物の数を数えて地図に表したい。"
-  },
-  {
-   "番号": "11",
-   "目標": {
-    "Be": "メダカのいる場所の水のようすを説明できる",
-    "Do": "川の浅いところを観察する",
-    "Regulate": "時間を決めて観察する"
-   },
-   "本文": "メダカを見つけられなかった。"
-  },
-  {
-   "番号": "12",
-   "目標": {
-    "Be": "ホタルのいる場所の水のようすを説明できる",
-    "Do": "水のにごりを調べる",
-    "Regulate": "静かに観察する"
-   },
-   "本文": "ホタルがいる場所の水を調べて、にごりが少ないことが分かった。うれしかった。"
-  },
-  {
-   "番号": "13",
-   "目標": {
-    "Be": "家で使う水の量を、数をもとに説明できる",
-    "Do": "じゃ口から出る水の量を1分間はかる",
-    "Regulate": "家族の協力を先にお願いする"
-   },
-   "本文": "家のじゃ口から出る水の量を1分間はかって、10リットルだと分かった。歯みがきのときに水を止めると、1回で6リットルへらせると計算できた。へらせる水の量を表にまとめた。次は、家族に協力してもらって一週間分をくらべたい。"
-  },
-  {
-   "番号": "14",
-   "目標": {
-    "Be": "学校で使う水のむだを見つけて説明できる",
-    "Do": "手あらい場のようすを数える",
-    "Regulate": "休み時間のうちに数え終える"
-   },
-   "本文": "学校の手あらい場で、水を出しっぱなしにしている人が多いことに気づいて、数を数えて表にした。休み時間のあとが一番多かったのは、みんながいそいでいるからだと思う。次は、手あらい場にはるポスターを作りたい。"
-  },
-  {
-   "番号": "15",
-   "目標": {
-    "Be": "水を大切に使う方法を説明できる",
-    "Do": "家での水の使い方を調べる",
-    "Regulate": "時間を守る"
-   },
-   "本文": "がんばりました。"
-  },
-  {
-   "番号": "16",
-   "目標": {
-    "Be": "家でできる節水の方法を説明できる",
-    "Do": "お風呂の残り湯を使ってみる",
-    "Regulate": "毎日続けられるようにする"
-   },
-   "本文": "お風呂の残り湯をせんたくに使うことができた。でも、毎日続けるのはむずかしかった。"
-  },
-  {
-   "番号": "17",
-   "目標": {
-    "Be": "田んぼの用水と川の水のちがいを説明できる",
-    "Do": "用水を見に行って農家の人に聞く",
-    "Regulate": "聞くことを先に決めておく"
-   },
-   "本文": "田んぼに引く用水の水を見に行って、川より少しにごっていることが分かった。農家の人に聞いて、土が混じるからだと教えてもらった。次は、田植えの時期とそうでない時期でくらべたい。"
-  },
-  {
-   "番号": "18",
-   "目標": {
-    "Be": "工場の排水がきれいになるしくみを説明できる",
-    "Do": "工場を見学してメモをとる",
-    "Regulate": "聞きながら記録する方法を工夫する"
-   },
-   "本文": "工場を見学して、排水は三つの水そうを通してきれいにしてから川に流していることが分かった。においが少なくなるのは、二つ目の水そうで小さな生き物がよごれを食べているからだと教えてもらった。とちゅうで、メモが追いつかないことに気づいて、図でかきながら聞くようにした。まだ、家庭の排水とのちがいまでは整理できていない。次は、工場と家庭のしくみをならべた表にまとめたい。これからは、聞きながら図にする方法を他の調べ学習でも使っていきたい。"
-  },
-  {
-   "番号": "19",
-   "目標": {
-    "Be": "工場の排水のきまりを説明できる",
-    "Do": "工場のパンフレットを読む",
-    "Regulate": "分からないときは先生に聞く"
-   },
-   "本文": "工場のことを調べたけれど、よく分からなかった。"
-  },
-  {
-   "番号": "20",
-   "目標": {
-    "Be": "田んぼの水の道すじを説明できる",
-    "Do": "地図で用水の道すじをたどる",
-    "Regulate": "時間内に地図をかき終える"
-   },
-   "本文": "田んぼの水がどこから来ているのかを地図で調べることができた。楽しかったです。"
-  },
-  {
-   "番号": "21",
-   "目標": {
-    "Be": "浄水場で水がきれいになる工程を説明できる",
-    "Do": "班で工程ごとに分たんしてカードに書き出す",
-    "Regulate": "見学の時間内にカードを書き終える"
-   },
-   "本文": "浄水場を見学して、水がきれいになるまでに五つの工程があることが分かった。班で工程ごとに分たんして、カードに書き出して整理した。次は、じょうろの水でろ過の実験をしてみたい。"
-  },
-  {
-   "番号": "22",
-   "目標": {
-    "Be": "浄水場で働く人の仕事を説明できる",
-    "Do": "働く人に話を聞く",
-    "Regulate": "聞きたいことを先に決めておく"
-   },
-   "本文": "浄水場で働く人に話を聞いて、24時間交代で水を守っていることが分かった。安心して水が飲めるのは、その人たちが守ってくれているからだと思った。まだ、自分たちにできることまでは書けていない。次は、水を大切に使う方法を考えて書きたい。"
-  },
-  {
-   "番号": "23",
-   "目標": {
-    "Be": "浄水場のしくみを図に表せる",
-    "Do": "見学したことを図にまとめる",
-    "Regulate": "時間内にまとめる"
-   },
-   "本文": "浄水場のしくみを図にまとめることができた。"
-  },
-  {
-   "番号": "24",
-   "目標": {
-    "Be": "見学して分かったことをまとめられる",
-    "Do": "メモをもとにまとめる",
-    "Regulate": "時間を守ってまとめる"
-   },
-   "本文": "見学のメモをまとめることができなかった。"
-  }
- ]
-};;
-
-/* =====================================================================
    T7. 個人の振り返りの変容の見取り（v2.0新設）
    ・一人の学習計画表（複数の時間分）を読み込み、時間ごとに方式Aで判定して変容を表示
    ・写真・PDFのみ方式B（Gemini＝無料キー可／Claude）。判定そのものは常に端末内
@@ -1683,6 +1639,7 @@ function モード切替(m){
     const b = $(x[0]);
     if (b && b.classList && b.classList.toggle) b.classList.toggle("on", m === x[1]);
   });
+  書式ボタン更新();
 }
 $("modeClassBtn").onclick = () => モード切替("c");
 $("modePersonalBtn").onclick = () => モード切替("p");
@@ -1724,14 +1681,29 @@ function p列推測(){
 $("btnParseP").onclick = () => {
   const t = $("inPasteP").value;
   if (!t.trim()) { msg($("msgParseP"), "err", "貼り付け欄が空です。表をコピーして貼り付けてください。"); return; }
-  個人生表 = 表parse(t);
+  個人生表 = 欄を整える(/[#&]d=|うまくいったこと/.test(t) ? 計画表テキストから表(t) : 表parse(t));
   if (!個人生表 || !個人生表.行.length) { msg($("msgParseP"), "err", "表として読み取れませんでした。表計算ソフト等の表をそのまま貼り付けてください。"); return; }
   msg($("msgParseP"), "ok", 個人生表.行.length + "時間分を読み取りました。「変容を読み取る」を押してください。");
   $("btnRunP").style.display = "block";
 };
+$("inFileFormP").onchange = e => { $("inFileP").onchange(e); };
 $("inFileP").onchange = async e => {
-  const f = e.target.files[0]; e.target.value = "";
+  const files = Array.prototype.slice.call(e.target.files || []); e.target.value = "";
+  const f = files[0];
   if (!f) return;
+  if (files.length > 1 || /\.json$/i.test(f.name)) {   /* 計画表の保存ファイル（1人分・複数の時間分） */
+    const objs = [];
+    for (const x of files) {
+      const t = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.readAsText(x, "utf-8"); });
+      try { objs.push(JSON.parse(t)); } catch (err) {}
+    }
+    const 表 = 計画表JSONから表(objs);
+    if (!表) { msg($("msgParseP"), "err", "計画表のファイルとして読み取れませんでした。"); return; }
+    個人生表 = 欄を整える(表);
+    msg($("msgParseP"), "ok", 個人生表.行.length + "時間分を読み取りました。「変容を読み取る」を押してください。");
+    $("btnRunP").style.display = "block";
+    return;
+  }
   if (/\.xlsx$/i.test(f.name)) {
     try { $("inPasteP").value = await xlsx読み込み(f); $("btnParseP").click(); }
     catch (err) { msg($("msgParseP"), "err", "Excelファイルを読み取れませんでした。表をコピーして貼り付けるか、CSVで保存し直してお試しください。"); }
@@ -1753,6 +1725,7 @@ $("btnRunP").onclick = () => {
     Do: sel["Do"] >= 0 ? (r[sel["Do"]] || "") : "",
     Regulate: sel["Regulate"] >= 0 ? (r[sel["Regulate"]] || "") : "",
     目標: sel["目標"] >= 0 ? (r[sel["目標"]] || "") : "",
+    欄: 欄の有無(個人生表, r),
   })).filter(r => r.本文);
   if (!rows.length) { msg($("msgParseP"), "err", "ふりかえりの書かれた行が見つかりませんでした。"); return; }
   個人 = 一括判定(rows).子ら;
@@ -2007,25 +1980,6 @@ async function AI転写P(files){
 }
 
 /* 例：架空の一人（6時間分・成長の物語） */
-const 個人例 = [
-  { 回: "第1回", 課題: "川のようすを観察して、気づいたことをまとめよう", Be: "川のようすを説明できる", Do: "よく見てメモをとる", Regulate: "時間を守る",
-    本文: "川を見に行きました。楽しかったです。" },
-  { 回: "第2回", 課題: "川のごみの種類を調べよう", Be: "ごみの種類を説明できる", Do: "種類ごとに数える", Regulate: "時間内に数え終える",
-    本文: "ごみの種類を数えて、ペットボトルが多いことが分かった。" },
-  { 回: "第3回", 課題: "ごみが多い場所を調べよう", Be: "ごみの多い場所を説明できる", Do: "写真と地図で調べる", Regulate: "分からないときは友だちに聞く",
-    本文: "ごみが多いのは橋の下だと分かった。理由は、人が集まる場所だからだと思う。写真と地図をくらべる方法で調べた。" },
-  { 回: "第4回", 課題: "ごみを減らす方法を考えよう", Be: "ごみを減らす方法を説明できる", Do: "調べたことをカードに書く", Regulate: "時間配分に気を付ける",
-    本文: "ごみ箱をふやすとよいと考えた。でも、理由がまだ書けていない。次は、数えた数字を使って理由を書きたい。" },
-  { 回: "第5回", 課題: "提案の下書きを書こう", Be: "提案を理由つきで書ける", Do: "数字を使って書く", Regulate: "友だちと読み合って直す",
-    本文: "数字を使って提案を書くことができた。友だちに読んでもらい、直すところを教えてもらった。うまく書けたのは、先に数字を選んでから書いたからだと思う。次は、写真も入れたい。" },
-  { 回: "第6回", 課題: "提案を仕上げて発表の準備をしよう", Be: "提案を発表できる形に仕上げられる", Do: "写真と数字をならべる", Regulate: "進み具合を確かめながら進める",
-    本文: "写真と数字をならべて提案を仕上げることができた。とちゅうで時間が足りないと気づいて、写真の数をへらした。これからは、先に組み立てを決めてから書くやり方に変えていきたい。最後までやりきれてうれしかった。" },
-];
-$("btnDemoP").onclick = () => {
-  個人 = 一括判定(個人例.map(c => ({ 番号: c.回, 課題: c.課題, 本文: c.本文, Be: c.Be, Do: c.Do, Regulate: c.Regulate }))).子ら;
-  個人描画();
-};
-
 /* 個人モードの初期化（学級モードと同じ流儀） */
 function まっさらP(){
   $("inPasteP").value = ""; $("inApiKeyP").value = $("inApiKeyP").value;
@@ -2063,6 +2017,7 @@ navs.forEach(function(li){li.onclick=function(){var p=document.querySelector('[d
 set(1);
 document.getElementById('inKadai').addEventListener('input',function(){if(cur===1)set(2);});
 document.getElementById('inPaste').addEventListener('focus',function(){if(cur<2)set(2);});
+document.getElementById('inPasteForm').addEventListener('focus',function(){if(cur<2)set(2);});
 var rb=document.getElementById('resultsBody');
 new MutationObserver(function(){set(rb.style.display!=='none'?3:1);}).observe(rb,{attributes:true,attributeFilter:['style']});
 document.getElementById('btnCsv').addEventListener('click',function(){set(4);});
@@ -2081,6 +2036,5 @@ fsBtns.forEach(function(x){x.onclick=function(){setFs(x.getAttribute('data-fs'))
 setFs('fs-xl');
 })();
 </script>
-<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3184f28c2e314d999b3a8b48433a9075"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
