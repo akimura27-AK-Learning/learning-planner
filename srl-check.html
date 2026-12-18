@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>自己調整スキル診断 v1.2 | AK-Learning Lab</title>
+<title>自己調整スキル診断 v1.3 | AK-Learning Lab</title>
 <style>
   :root{
     --main:#2b7a78; --main-dark:#17252a; --accent:#f6a821; --bg:#f4f9f9;
@@ -89,7 +89,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, documen
 <body>
 <header>
   <div class="eyebrow">AK-Learning Lab</div>
-  <h1><span id="pageTitle">自己調整スキル診断</span> <span style="font-size:.55em; opacity:.85;">v1.2</span></h1>
+  <h1><span id="pageTitle">自己調整スキル診断</span> <span style="font-size:.55em; opacity:.85;">v1.3</span></h1>
   <p id="pageSub">じぶんの学習をふりかえって、できていたことにチェックしよう</p>
   <p id="unitNote" style="font-size:12px; opacity:.92; margin-top:8px; line-height:1.6;">単元や長い期間を振り返るときには、「半分ぐらいの授業でそのようにしたか、しようとしたか」を考えて振り返ってみてください。</p>
   <p style="font-size:11px; opacity:.8; margin-top:6px;">開発：木村明憲（Kimura Akinori）</p>
@@ -99,7 +99,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, documen
 <section id="screen-check">
   <div class="card no-print">
     <h2>なまえ・レベル・ことば</h2>
-    <input type="text" id="userName" placeholder="なまえ（ニックネームでもOK）">
+    <input type="text" id="userName" placeholder="ばんごう か ニックネーム（なまえは 書かない）">
     <div style="margin-top:12px;">
       <div class="seg" id="levelSeg">
         <button data-lv="初級" class="on">🌱 初級（11方略）</button>
@@ -137,6 +137,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, documen
     <button class="btn" id="copyRow">📋 記録をコピー（先生に送る）</button>
     <button class="btn" id="saveCsv">📄 記録を保存（CSV）</button>
     <button class="btn" id="printBtn" onclick="window.print()">🖨 印刷する</button>
+    <p id="sendHint" style="flex-basis:100%;margin:8px 0 0;font-size:.9em;line-height:1.7;opacity:.9"></p>
     <button class="btn gray" id="resetBtn">リセット</button>
   </div>
 
@@ -157,11 +158,13 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, documen
     <details class="thelp">
       <summary>📖 つかい方（クリックで開く）</summary>
 
-      <h3>おすすめ：はりつけ方式（ファイル集め不要・いちばん簡単）</h3>
+      <h3>おすすめ：集めるシート方式（レギュレイトフォームと同じシートで集める）</h3>
       <ol>
+        <li><strong>先生</strong>：Regulate の「📄 集めるシート」でひな形（Excel）をダウンロードし、Googleスプレッドシートに読み込んで学級で共有します。シートは「レギュレイトフォーム」と「スキルチェック」の2枚です。</li>
         <li><strong>児童生徒</strong>：チェックを終えたら「📋 記録をコピー（先生に送る）」を押します。1行の記録がコピーされます。</li>
-        <li><strong>児童生徒</strong>：ふだんの提出先に<strong>そのままはりつけて送信</strong>します。例：Google Classroom の「質問（記述式）」や課題の限定公開コメント、Google フォームの記述欄、Teams・ロイロノート等のテキスト提出。</li>
-        <li><strong>先生</strong>：集まった全員分の記録を<strong>まとめてコピー</strong>し、下の<strong>方法2</strong>の欄に<strong>一括ではりつけ</strong>ます。一人ずつはりつける必要はありません。<br>
+        <li><strong>児童生徒</strong>：先生のスプレッドシートの<strong>「スキルチェック」のシート</strong>を開き、いちばん下の空いている行の<strong>いちばん左（A列）にはりつけ</strong>ます。1人1行になります。</li>
+        <li><strong>先生</strong>：「スキルチェック」のシートを<strong>全部選んでコピー</strong>し、Regulate の「学級の結果を受け取る」（または下の<strong>方法2</strong>の欄）に<strong>一括ではりつけ</strong>ます。見出しの行がまざっていても読み飛ばします。<br>
+        ・シートを使わない場合は、これまでどおり Classroom の提出欄などに貼って送ってもらい、まとめてコピーして貼っても読めます。<br>
         ・Google フォームなら、回答の「スプレッドシートを表示」→記録の列をまるごとコピー→はりつけ、で全員分が一度に入ります。<br>
         ・Classroom の回答一覧も、画面上でまとめて選択してコピーすればOKです（余計な行が混ざっても自動で読み飛ばします）。</li>
         <li>「集計する」を押します。</li>
@@ -203,7 +206,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, documen
 </main>
 <footer>
   AK-Learning Lab ｜ 出典：自己/共/社会的に共有された調整方略リスト（自己調整学習方略）・『自己調整学習と自由進度学習』<br>
-  自己調整スキル診断 v1.2 ｜ 開発：木村明憲（Kimura Akinori）
+  自己調整スキル診断 v1.3 ｜ 開発：木村明憲（Kimura Akinori）
 </footer>
 
 <script>
@@ -354,6 +357,7 @@ function render(){
   $("msgTitle").textContent= easy ? "しんだんメッセージ" : "診断メッセージ";
   $("histTitle").textContent= easy ? "これまでの きろく" : "これまでの記録";
   $("copyRow").textContent= easy ? "📋 きろくを コピー（せんせいに おくる）" : "📋 記録をコピー（先生に送る）";
+  $("sendHint").textContent= easy ? "おくりかた：「きろくを コピー」を おす → 先生の シートの「スキルチェック」を ひらく → いちばん下の あいている 行の、いちばん左（A）に はりつける。" : "送り方：「記録をコピー」を押す → 先生のスプレッドシートの「スキルチェック」のシートを開く → いちばん下の空いている行の、いちばん左（A列）に貼り付ける。";
   $("saveCsv").textContent= easy ? "📄 きろくを ほぞん（CSV）" : "📄 記録を保存（CSV）";
   $("printBtn").textContent= easy ? "🖨 いんさつする" : "🖨 印刷する";
   $("levelNote").textContent= easy ? LEVEL_NOTE_E[LEVEL] : LEVEL_NOTE[LEVEL];
@@ -620,7 +624,9 @@ $("saveCsv").addEventListener("click",()=>{
 
 $("copyRow").addEventListener("click", async ()=>{
   const {s,tpct,row}=currentRow();
-  const text=row.join(",");
+  /* v1.3：タブ区切り。チェック項目（0/1の並び）は、表計算で数や式に変わらないよう o（できた）と x（まだ）にする */
+  const r2=row.slice(); if (r2[11]!=null) r2[11]=String(r2[11]).replace(/1/g,"o").replace(/0/g,"x");
+  const text=r2.join("\t");
   try{ await navigator.clipboard.writeText(text); }
   catch(e){
     const ta=document.createElement("textarea");
@@ -629,7 +635,7 @@ $("copyRow").addEventListener("click", async ()=>{
   }
   recordHistory(s,tpct);
   const b=$("copyRow"), old=b.textContent;
-  b.textContent="✅ コピーできた！先生に はりつけて送ろう";
+  b.textContent="✅ コピーできた！先生の シートに はりつけよう";
   setTimeout(()=>{ b.textContent=old; },2500);
 });
 function pctOf(s,k){ return s[k].total?Math.round(s[k].done/s[k].total*100):0; }
@@ -659,7 +665,8 @@ function parseCsvText(text){
   const rows=[];
   text.replace(/^﻿/,"").split(/\r?\n/).forEach(line=>{
     if (!line.trim()) return;
-    const c=line.split(",");
+    const c=line.split(/[,\t]/).map(x=>x.trim());
+    if (c[11]&&/^[ox]+$/i.test(c[11])) c[11]=c[11].toLowerCase().replace(/o/g,"1").replace(/x/g,"0");
     if (c[0]===CSV_HEADER[0]) return;
     if (c.length<11) return;
     const nums=c.slice(4,11).map(Number);
